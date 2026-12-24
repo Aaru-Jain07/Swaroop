@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swaroop: hear the machine before it breaks</title>
+<meta name="claude:search" content="Swaroop is an XR digital twin of a motor and pump. Touch a part to hear it, see inside with X-ray, heat and pulled-apart views, find a failing bearing, see how many days are left, price the repair day and run the pump for less. English and Hindi. Predictive maintenance website and app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A living 3D twin of your motor and pump. It finds the wear, says how many days are left and picks the cheapest day to fix it.">
+<meta name="theme-color" content="#cfd8d4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sg.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<header class="top" id="top"><a class="logo" href="#home">Swaroop<i lang="hi">स्वरूप</i></a>
+<nav><a class="hide" href="#home" data-t="nav_home">Home</a><a class="hide" href="#features" data-t="nav_feat">Features</a><a class="hide" href="#how" data-t="nav_how">How it works</a><a class="hide" href="#faq" data-t="nav_faq">FAQ</a><button class="lang" id="lang" data-lang>हिन्दी</button></nav></header>
+<main>
+<section class="story" id="home"><div class="stage">
+  <div id="gl"></div><svg id="leader" aria-hidden="true"><path fill="none" stroke="#16241c" stroke-width="1.6"/><circle r="5" fill="#16241c"/></svg>
+  <div class="probe" id="probe" aria-live="polite"><b></b><canvas width="576" height="108"></canvas><span></span></div>
+  <article class="ch on"><h1 data-t="h0">Machines speak before they break.</h1><p data-t="p0">Touch any part to hear how it is running. Swaroop finds the wear, says how many days are left and picks the cheapest day to fix it.</p><div class="row"><a class="btn" href="app/index.html" data-t="open">Open the live machine</a></div></article>
+  <article class="ch"><h2 data-t="h1">The casing turns to glass.</h2><p id="p1"></p></article>
+  <article class="ch"><h2 data-t="h2">The repair manual opens itself.</h2><p data-t="p2"></p></article>
+  <article class="ch"><h2 data-t="h3">Fix it on the cheapest day.</h2><p data-t="p3"></p></article>
+  <article class="ch"><h2 data-t="h4">Stand next to it.</h2><p data-t="p4"></p><div class="row"><a class="btn" href="app/index.html#ar" data-t="room">Place it in your room</a></div></article>
+  <div class="cal" id="cal"><strong data-t="pl_chart"></strong><ol></ol></div>
+  <div class="hint" id="hint"><button id="hush" data-t="stop" hidden>Stop sound</button><span data-t="tap_hear">Tap a part to hear it</span></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</div></section>
+<section class="s" id="features"><div class="w"><h2 data-t="f_title"></h2><div class="feat">
+  <figure><img src="img/xray.webp" alt="" loading="lazy"><figcaption><h3 data-t="f1"></h3><p data-t="f1p"></p></figcaption></figure>
+  <figure><img src="img/heat.webp" alt="" loading="lazy"><figcaption><h3 data-t="f2"></h3><p data-t="f2p"></p></figcaption></figure>
+  <figure><img src="img/repair.webp" alt="" loading="lazy"><figcaption><h3 data-t="f3"></h3><p data-t="f3p"></p></figcaption></figure>
+  <figure><img src="img/pump.webp" alt="" loading="lazy"><figcaption><h3 data-t="f4"></h3><p data-t="f4p"></p></figcaption></figure>
+</div></div></section>
+<section class="s how" id="how"><div class="w"><h2 data-t="hw_title"></h2><ol id="steps"></ol></div></section>
+<section class="s proof" id="proof"><div class="w"><div><h2 data-t="pr_title"></h2><p data-t="pr_p"></p><p id="weak"></p></div><dl class="nums" id="nums"></dl></div></section>
+<section class="s faq" id="faq"><div class="w"><h2 data-t="faq_title"></h2><div>
+  <details open><summary data-t="q1"></summary><p data-t="a1"></p></details><details><summary data-t="q2"></summary><p data-t="a2"></p></details><details><summary data-t="q3"></summary><p data-t="a3"></p></details><details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+</div></div></section>
+<section class="s end"><div class="w"><h2 data-t="end"></h2><a class="btn" href="app/index.html" data-t="open"></a></div></section>
+</main>
+<footer class="f"><span data-t="foot"></span></footer>
+<script type="module" src="js/landing.js"></script>
+</body></html>

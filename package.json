@@ -1,0 +1,18 @@
+{
+  "name": "swaroop",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "XR digital twin that hears a machine wear out and plans the repair",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/all.test.js",
+    "data": "node bench/make.mjs"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swaroop: live machine</title>
+<meta name="claude:search" content="The Swaroop app: a 3D digital twin of a motor and pump with X-ray, heat and pulled-apart views, a day slider, days-left forecast, repair day prices in rupees, pump speed planning, a checker for real vibration or sound recordings, and guided repair in AR or VR.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/app.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+</head>
+<body>
+<header class="bar"><a class="logo" href="../index.html">Swaroop</a>
+<nav id="nav"><a href="#machine" data-t="a_machine"></a><a href="#plan" data-t="a_plan"></a><a href="#run" data-t="a_run"></a><a href="#check" data-t="a_check"></a><a href="#proof" data-t="a_proof"></a></nav>
+<div class="right"><button class="lang" id="lang" data-lang></button><button class="btn line" id="askb"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2.5" stroke="#16241c" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="5" width="17" height="13" rx="5" fill="#16241c"/><circle cx="9" cy="11.5" r="1.9" fill="#ffc61a"/><circle cx="15" cy="11.5" r="1.9" fill="#ffc61a"/><path d="M8 21.5h8" stroke="#16241c" stroke-width="2" stroke-linecap="round"/></svg><span data-t="ask"></span></button></div></header>
+<main>
+<section class="view machine" id="v-machine">
+  <div class="scene" id="scene"><div id="gl"></div>
+    <div class="seg" id="modes" role="group"><button data-m="real" data-t="v_real"></button><button data-m="xray" data-t="v_xray" aria-pressed="true"></button><button data-m="apart" data-t="v_apart"></button><button data-m="heat" data-t="v_heat"></button></div>
+    <div class="tr"><button class="btn line" id="arb" data-t="ar"></button></div>
+    <div class="tag" id="tag"></div><div class="tag soft" id="ptag"></div>
+    <button class="btn line" id="listen"><span data-t="listen"></span></button>
+    <div class="steps" id="guide" hidden></div>
+  </div>
+  <aside id="side"><div class="seg wide" id="sc" role="group"></div><div id="story"></div></aside>
+  <footer class="time"><button id="play" data-ta="play"></button><div class="tl"><div class="track" id="track"></div><input type="range" id="day" min="0" max="34" step="0.5" value="17" aria-label="Day"><div class="marks" id="marks"></div></div><output id="dayo"></output></footer>
+</section>
+<section class="view page" id="v-plan" hidden></section>
+<section class="view page" id="v-run" hidden></section>
+<section class="view page" id="v-check" hidden></section>
+<section class="view page" id="v-proof" hidden></section>
+</main>
+<aside class="ask" id="ask" hidden></aside>
+<div class="xrui" id="xrui" hidden></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="../js/app.js"></script>
+</body></html>

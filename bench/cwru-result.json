@@ -1,0 +1,70 @@
+{
+ "dataset": "CWRU Bearing Data Center, 12 kHz drive-end, 6205-2RS bearing",
+ "clipSeconds": 4.096,
+ "tuned": {
+  "name": "0 and 1 hp (used while tuning)",
+  "clips": 61,
+  "detected": 60,
+  "faulty": 60,
+  "falseAlarms": 0,
+  "healthy": 1,
+  "typeRight": 45,
+  "named": 44,
+  "namedRight": 42,
+  "byType": {
+   "healthy": {
+    "n": 1,
+    "right": 1,
+    "flagged": 0
+   },
+   "outer": {
+    "n": 28,
+    "right": 24,
+    "flagged": 28
+   },
+   "inner": {
+    "n": 16,
+    "right": 12,
+    "flagged": 16
+   },
+   "ball": {
+    "n": 16,
+    "right": 9,
+    "flagged": 16
+   }
+  }
+ },
+ "heldOut": {
+  "name": "2 and 3 hp (held out)",
+  "clips": 62,
+  "detected": 60,
+  "faulty": 60,
+  "falseAlarms": 0,
+  "healthy": 2,
+  "typeRight": 49,
+  "named": 46,
+  "namedRight": 41,
+  "byType": {
+   "healthy": {
+    "n": 2,
+    "right": 2,
+    "flagged": 0
+   },
+   "outer": {
+    "n": 28,
+    "right": 26,
+    "flagged": 28
+   },
+   "inner": {
+    "n": 16,
+    "right": 12,
+    "flagged": 16
+   },
+   "ball": {
+    "n": 16,
+    "right": 11,
+    "flagged": 16
+   }
+  }
+ }
+}
