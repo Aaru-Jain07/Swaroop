@@ -11,7 +11,7 @@ python dev_server.py      # http://localhost:8000  (or: npm start)
 npm test                  # 29 checks
 ```
 
-Needs Node 18+. There is nothing to install. Without Node the site still runs; only `/api` is missing.
+Needs Node 18+. There is nothing to install. The packed scripts in `web/dist` are included; after editing `web/js`, run `npm i && npm run build`. Without Node the site still runs; only `/api` is missing.
 
 **Deploy:** push to GitHub, import the repo in Vercel, keep every default. `vercel.json` sets up the site and the API.
 
@@ -55,6 +55,7 @@ The same engine (`web/js/engine`) runs in the browser and on the server. There i
 | `web/js/twin/` | The machine, built in code: no downloaded 3D models |
 | `web/js/twin/room.js` | The factory hall and the casting line |
 | `web/js/twin/fx.js` | Contact shading and floor reflection |
+| `web/js/film.js`, `web/film/` | The landing page's scroll film: pictures filmed from the live twin, so the page opens at once and never drops frames |
 | `web/js/xr.js` | Phone AR and headset VR (WebXR) |
 
 ## API for sensors

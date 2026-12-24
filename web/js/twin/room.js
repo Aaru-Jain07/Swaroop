@@ -100,8 +100,8 @@ export class Room {
   update(dt) {
     this.run += ((this.goal ?? 1) - this.run) * (1 - Math.exp(-dt * 1.6)); this.t += dt * this.run; const m = new THREE.Matrix4(), c = new THREE.Color(), hot = new THREE.Color('#ffb060'), cool = new THREE.Color('#6d7276'), L = 14.6; this.clock = (this.clock || 0) + dt;
     for (let i = 0; i < this.n; i++) { const x = -3.9 + (i / this.n * L + this.t * .42) % L; m.makeTranslation(x, FLOOR + .95, this.zl); this.parts.setMatrixAt(i, m); const h = x < .2 ? 1 - (x + 3.9) * .05 : x < 2 ? .8 - (x - .2) / 1.8 * .72 * (.25 + .75 * this.run) : .08 + (1 - this.run) * .5; c.copy(cool).lerp(hot, Math.max(0, h)); if (h > .3) c.b *= 1 - h * .75; this.parts.setColorAt(i, c); } this.parts.instanceMatrix.needsUpdate = true; this.parts.instanceColor.needsUpdate = true;
-    this.spray.material.uniforms.t.value = this.clock; this.spray.material.uniforms.k.value = this.run; this.fire.intensity = 5 + Math.sin(this.clock * 9) * .5 + Math.sin(this.clock * 23) * .3;
-    for (const q of this.steam) { const f = (q.userData.s + this.clock * .14) % 1; q.position.set(1.1 + Math.sin(q.userData.s * 40) * .8 + f * .4, FLOOR + 1.2 + f * 2.1, this.zl + Math.cos(q.userData.s * 31) * .3); q.scale.setScalar(.5 + f * 1.5); q.material.opacity = .22 * Math.sin(f * Math.PI) * (.25 + .75 * this.run); }
+    this.spray.material.uniforms.t.value = this.clock * 1.1506; this.spray.material.uniforms.k.value = this.run; this.fire.intensity = 5 + Math.sin(this.clock * 9.2172) * .5 + Math.sin(this.clock * 21.507) * .3;
+    for (const q of this.steam) { const f = (q.userData.s + this.clock * .13334) % 1; q.position.set(1.1 + Math.sin(q.userData.s * 40) * .8 + f * .4, FLOOR + 1.2 + f * 2.1, this.zl + Math.cos(q.userData.s * 31) * .3); q.scale.setScalar(.5 + f * 1.5); q.material.opacity = .22 * Math.sin(f * Math.PI) * (.25 + .75 * this.run); }
     const on = this.level === 2 ? (Math.sin(this.clock * 4.4) > -.2 ? 1 : .1) : 1; this.stack.forEach((s, i) => { s.material.emissiveIntensity = i === this.level ? 3.2 * on : .05; });
   }
 }

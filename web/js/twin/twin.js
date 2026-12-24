@@ -6,19 +6,19 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildMachine } from './machine.js';
-import { studioEnv, xrayMaterial, thermalMaterial } from './studio.js';
+import { hallEnv, xrayMaterial, thermalMaterial } from './studio.js';
 import { Room, FLOOR, BAYS } from './room.js';
 import { AOPass, Mirror } from './fx.js';
 
 const V = (a, b, c) => new THREE.Vector3(a, b, c), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 export class Twin {
-  constructor(el, { bg = '#cfd8d4', floor = '#cfd8d4', controls = false, fov = 27, room = true, phone = innerWidth < 760 } = {}) {
+  constructor(el, { bg = '#cfd8d4', floor = '#cfd8d4', controls = false, fov = 27, room = true, best = false, phone = innerWidth < 760 } = {}) {
     this.el = el; this.phone = phone; this.fov = fov;
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .84; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.localClippingEnabled = true;
     el.appendChild(r.domElement); r.domElement.setAttribute('aria-hidden', 'true');
-    const s = this.scene = new THREE.Scene(); this.bg = new THREE.Color(bg); s.background = this.bg; s.environment = studioEnv(r); s.environmentIntensity = .78; s.fog = new THREE.Fog(bg, 4.8, 10);
+    const s = this.scene = new THREE.Scene(); this.bg = new THREE.Color(bg); this.bg0 = new THREE.Color(bg); s.background = this.bg; s.environment = hallEnv(r); s.environmentIntensity = .95; s.fog = new THREE.Fog(bg, 4.8, 10);
     this.cam = new THREE.PerspectiveCamera(fov, 1, .04, 30); this.cam.position.set(1, .72, 2.05); this.at = V(.06, .36, 0);
     const sun = this.sun = new THREE.DirectionalLight('#fff1dc', 3.1); sun.position.set(-1.4, 3.2, 2.2); sun.castShadow = true; const m = phone ? 1024 : 2048; sun.shadow.mapSize.set(m, m);
     Object.assign(sun.shadow.camera, { left: -1.5, right: 1.9, top: 1.4, bottom: -1.2, near: .5, far: 8 }); sun.shadow.radius = 4; sun.shadow.bias = -.0004; sun.shadow.normalBias = .003; s.add(sun, sun.target);
@@ -35,30 +35,28 @@ export class Twin {
     const copies = new Map(); for (const o of this.xr) { const b = o.userData.real; if (!copies.has(b)) { const c = b.clone(); c.onBeforeCompile = b.onBeforeCompile; c.customProgramCacheKey = b.customProgramCacheKey; copies.set(b, c); } o.material = o.userData.real = copies.get(b); }
     this.shellMats = [...copies.values()];
     this.v = { xray: 0, explode: 0, sketch: 0, glow: 0, room: room ? 1 : 0 }; this.t = { ...this.v }; this.hand = {}; this.task = null; this.anims = []; this.time = 0; this.heat = false; this.fault = null; this.off = {}; this.cur = {}; for (const k in this.parts) this.cur[k] = V(0, 0, 0);
-    this.faultMat = new THREE.MeshPhysicalMaterial({ color: '#ff6a30', roughness: .32, metalness: .45, emissive: '#ff3a00', emissiveIntensity: 0 });
+    this.faultMat = new THREE.MeshStandardMaterial({ color: '#ff6a30', roughness: .32, metalness: .45, emissive: '#ff3a00', emissiveIntensity: 0 });
     this.glow = new THREE.PointLight('#ff5a1f', 0, .8, 2); this.rig.add(this.glow);
     this.hover = null; this.rpm = 1; this.spin = 1; this.ray = new THREE.Raycaster(); this.fly = null; this.needs = 3; this.visible = true; this.shift = [0, 0]; this.on = {};
     if (controls) { const c = this.oc = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.dampingFactor = .08; c.minDistance = .45; c.maxDistance = 5.5; c.maxPolarAngle = 1.62; c.enablePan = false; c.target.copy(this.at); c.addEventListener('start', () => { this.fly = null; }); c.addEventListener('change', () => { this.needs = Math.max(this.needs, 2); }); }
-    if (room) { this.mirror = phone ? null : new Mirror(); this.room = new Room(this.m, this.mirror, { phone }); s.add(this.room.root); this.probe(); }
+    if (room) { this.mirror = phone ? null : new Mirror(); this.room = new Room(this.m, this.mirror, { phone: phone && !best }); s.add(this.room.root); }
     this.arrow = makeArrow(); this.arrow.visible = false; this.rig.add(this.arrow); this.pointer();
+    this.best = best; const saved = +(() => { try { return localStorage.getItem('sw-q') ?? -1; } catch { return -1; } })(); this.q = best ? 3 : saved >= 0 ? saved : phone ? 1 : 1; this.ema = 16; this.slow = 0;
     this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el);
     this.io = new IntersectionObserver(e => { this.visible = e[0].isIntersecting; this.needs = 2; }); this.io.observe(el);
-    this.clock = performance.now(); this.ema = 16; this.q = phone ? 1 : 2; r.setAnimationLoop((t, f) => this.tick(t, f));
+    this.clock = performance.now(); this.busyAt = this.clock; for (const e of ['pointerdown', 'pointermove', 'wheel']) el.addEventListener(e, () => { this.busyAt = performance.now(); }, { passive: true, capture: true });
   }
   resize() {
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight); if (this.r.xr.isPresenting) return;
-    this.w = w; this.h = h; const pr = Math.min(devicePixelRatio || 1, this.q === 0 ? 1 : this.phone ? 1.6 : 1.75); this.r.setPixelRatio(pr); this.r.setSize(w, h); this.cam.aspect = w / h; this.lens();
-    if (!this.phone) { this.comp?.dispose(); const c = this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w * pr, h * pr) })); c.setPixelRatio(pr); c.setSize(w, h); c.addPass(new RenderPass(this.scene, this.cam)); this.ao?.dispose(); if (this.q > 1) c.addPass(this.ao = new AOPass(this.cam)); else this.ao = null; this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0, .4, 1.5); c.addPass(this.bloom); c.addPass(new OutputPass()); }
-    this.needs = 3;
+    this.w = w; this.h = h; const pr = this.best ? 1 : Math.min(devicePixelRatio || 1, this.phone ? [1, 1.35, 1.6, 1.6][this.q] : [this.weak ? .55 : .8, 1.2, 1.4, 1.5][this.q]); this.r.setPixelRatio(pr); this.r.setSize(w, h); this.cam.aspect = w / h; this.lens();
+    this.comp?.dispose(); this.ao?.dispose(); this.comp = this.ao = this.bloom = null; if (this.q > 1 && (!this.phone || this.best)) { const c = this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w * pr, h * pr) })); c.setPixelRatio(pr); c.setSize(w, h); c.addPass(new RenderPass(this.scene, this.cam)); c.addPass(this.ao = new AOPass(this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0, .4, 1.5); c.addPass(this.bloom); c.addPass(new OutputPass()); }
+    this.tint(this.tone || this.bg0); if (this.room) for (const o of [...this.room.rays, ...this.room.steam]) o.visible = this.q > 0; this.needs = 3;
   }
   lens() { const { w, h } = this; this.cam.fov = this.fov * (w / h < .9 ? 1.45 : w / h < 1.3 ? 1.15 : 1); if (this.shift[0] || this.shift[1]) this.cam.setViewOffset(w, h, this.shift[0] * w, this.shift[1] * h, w, h); else this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); }
   /** Backdrop colour. Lifted before the film curve so it lands on the colour asked for. */
-  tint(c) { this.scene.background.copy(c).multiplyScalar(this.phone ? 1 : 1.42); this.scene.fog.color.copy(c).multiplyScalar(1.42); this.floor.material.color.copy(c).multiplyScalar(.6); this.needs = 3; }
+  tint(c) { this.tone = this.tone || new THREE.Color(); this.tone.copy(c); this.scene.background.copy(c).multiplyScalar(this.comp ? 1.42 : 1); this.scene.fog.color.copy(c).multiplyScalar(1.42); this.floor.material.color.copy(c).multiplyScalar(.6); this.needs = 3; }
   set(t) { Object.assign(this.t, t); this.needs = Math.max(this.needs, 3); }
   mode(m) { this.setHeat(m === 'heat'); this.set({ xray: m === 'xray' ? 1 : 0, explode: m === 'apart' ? 1 : 0, room: this.room ? { xray: .4, apart: .34, heat: .6 }[m] ?? 1 : 0 }); if (this.oc) this.oc.maxDistance = m === 'factory' ? 9 : 5.5; }
-  /** Light the metal with the hall itself: a picture of the room taken from beside the pump, plus three soft lamps. */
-  probe() { const s = this.scene, g = new THREE.Group(), L = (w, h, x, y, z, i, c = '#fff') => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide, fog: false })); m.position.set(x, y, z); m.lookAt(.2, .3, 0); g.add(m); }; L(2.2, 4, -4.4, 2.6, 1.4, 6, '#eef6ff'); L(3.6, 1.1, .6, 4.4, 1.2, 7, '#fff4e0'); L(3.4, 1.5, 2.2, 2.4, 5, 3, '#fff2dd'); s.add(g); this.rig.visible = false; const f = s.fog; s.fog = null; const p = new THREE.PMREMGenerator(this.r), t = p.fromScene(s, .01, .1, 40, { position: V(.2, .55, .75) }).texture; s.remove(g); s.fog = f; this.rig.visible = true; s.environment = t; s.environmentIntensity = .92; p.dispose(); }
-  /** Move the live pump to bay i; its neighbours fill the other two. */
   spots() { return BAYS.map(x => { const p = V(x, .98, 0).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h - 30, front: p.z < 1 }; }); }
   listener() { if (!this.on.ear) return; const c = this.r.xr.isPresenting ? this.r.xr.getCamera() : this.cam; this.on.ear(c.getWorldPosition(V(0, 0, 0)), V(0, 0, -1).transformDirection(c.matrixWorld), V(0, 1, 0).transformDirection(c.matrixWorld)); }
   bay(i) { if (!this.room || this.room.i === i) return; const dx = BAYS[i] - this.rig.position.x; this.rig.position.x = BAYS[i]; this.room.at(i); this.cam.position.x += dx; this.at.x += dx; if (this.oc) this.oc.target.x += dx; if (this.fly) { this.fly.p0.x += dx; this.fly.a0.x += dx; } this.sun.position.x = BAYS[i] - 1.4; this.sun.target.position.x = BAYS[i]; this.r.shadowMap.needsUpdate = true; this.m.setLabel('PUMP ' + [2, 5, 7][i]); this.setFault(this.fault, this.t.glow); this.needs = 4; }
@@ -82,7 +80,7 @@ export class Twin {
     for (const n in v) { const o = v[n]; v[n] = Math.abs(t[n] - o) < .0015 ? t[n] : damp(o, t[n], k, dt); if (v[n] !== o) moving = true; }
     this.time += dt; for (const a of [...this.anims]) { a.t = Math.min(1, a.t + dt / a.d); a.f(a.t); if (a.t === 1) { this.anims.splice(this.anims.indexOf(a), 1); a.end?.(); } moving = true; }
     for (const id in this.parts) { const p = this.parts[id], c = this.cur[id], q = this.off[id] || [0, 0, 0], hd = this.hand[id], o = hd ? [q[0] + hd[0], q[1] + hd[1], q[2] + hd[2]] : q, x = o[0] + p.ex.x * v.explode, y = o[1] + p.ex.y * v.explode, z = o[2] + p.ex.z * v.explode; if (Math.abs(c.x - x) + Math.abs(c.y - y) + Math.abs(c.z - z) > .0004) { const kk = hd && this.drag ? 30 : k; c.set(damp(c.x, x, kk, dt), damp(c.y, y, kk, dt), damp(c.z, z, kk, dt)); moving = true; } p.holder.position.copy(p.home).add(c); }
-    if (moving) this.r.shadowMap.needsUpdate = true;
+    this.easing = moving; if (moving) this.r.shadowMap.needsUpdate = true;
     const xr = v.xray, solid = xr < .5; for (const m of this.shellMats) { m.transparent = xr > .01; m.opacity = 1 - xr; m.depthWrite = solid; } this.xm.uniforms.g.value = .62 * xr;
     for (const o of this.xr) { o.visible = this.heat ? xr < .5 : xr < .985; o.castShadow = solid; o.userData.x.visible = xr > .01; }
     if (t.sketch > 0 || v.sketch > .001) { this.sketch(); const x = 2.7 * v.sketch - 1.05 + (v.sketch >= 1 ? 9 : 0) - (v.sketch <= 0 ? 9 : 0); this.cutB.normal.set(-1, 0, 0); this.cutB.constant = x; this.cut.normal.set(1, 0, 0); this.cut.constant = -x; for (const o of this.sk) o.visible = v.sketch > .001; } else if (this.sk) { this.cut.normal.set(1, 0, 0); this.cut.constant = 99; for (const o of this.sk) o.visible = false; }
@@ -91,24 +89,38 @@ export class Twin {
     const seen = xr > .01 || v.explode > .01 || v.sketch > .001 || Object.keys(this.off).length > 0 || !!this.task || Object.keys(this.hand).length > 0; for (const id of this.m.inside) this.parts[id].holder.visible = seen;
     const inner = !this.heat && xr < .5 && v.sketch < .01; for (const o of this.decals) o.visible = inner || o.userData.part === 'isolator' && !this.heat;
     const rm = this.room ? v.room : 0, fg = this.scene.fog; this.plinth.visible = rm < .02 && !this.inAR; if (this.room && fg) { this.room.root.visible = rm > .02; fg.near = rm > .02 ? 2.4 + 5.6 * rm : 4.8; fg.far = rm > .02 ? 6 + 34 * rm : 10; const so = Math.min(1, Math.max(0, 1 - rm / .3)); this.floor.visible = so > .01; this.floor.material.opacity = so; const open = v.explode < .06 && !this.off.casing && !this.hand.casing; this.room.bay[this.room.i].visible = open; }
-    this.spin = damp(this.spin, this.rpm, 2.2, dt); const sp = this.spin, T = this.time, amp = still.matches ? 0 : sp * (.00012 + .0016 * v.glow * v.glow) * (1 - v.explode); this.m.root.position.set(Math.sin(T * 83) * amp * .5, Math.sin(T * 97 + 1) * amp + Math.sin(T * 61) * amp * .4, Math.sin(T * 71 + 2) * amp);
-    this.m.flow.uniforms.t.value += dt * sp; this.m.flow.uniforms.b.value = this.fault === 'impeller' ? .15 + .55 * v.glow : .10; const pr = sp * (.62 - (this.fault === 'impeller' ? .24 * v.glow : 0)) + (still.matches ? 0 : sp * (.004 + .05 * v.glow) * (Math.sin(T * 13) + Math.sin(T * 31) * .6)); this.m.needle.rotation.z = -Math.PI * (.75 + 1.5 * Math.max(0, pr));
+    this.spin = damp(this.spin, this.rpm, 2.2, dt); const sp = this.spin, T = this.time, amp = still.matches ? 0 : sp * (.00012 + .0016 * v.glow * v.glow) * (1 - v.explode); this.m.root.position.set(Math.sin(T * 82.955) * amp * .5, Math.sin(T * 98.317 + 1) * amp + Math.sin(T * 61.448) * amp * .4, Math.sin(T * 70.665 + 2) * amp);
+    this.m.flow.uniforms.t.value += dt * sp; this.m.flow.uniforms.b.value = this.fault === 'impeller' ? .15 + .55 * v.glow : .10; const pr = sp * (.62 - (this.fault === 'impeller' ? .24 * v.glow : 0)) + (still.matches ? 0 : sp * (.004 + .05 * v.glow) * (Math.sin(T * 12.2896) + Math.sin(T * 30.724) * .6)); this.m.needle.rotation.z = -Math.PI * (.75 + 1.5 * Math.max(0, pr));
     this.drip(dt); if (this.task && this.arrow.visible) { const a = this.arrow, k = this.task; a.position.copy(a.userData.p).addScaledVector(a.userData.d, still.matches ? .03 : .03 + .025 * Math.sin(T * 4)); moving = true; }
     if (this.fly) { const f = this.fly; f.t = Math.min(1, f.t + dt * 1000 / f.ms); const e = f.t < .5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2; this.cam.position.lerpVectors(f.p0, f.p1, e); const a = V(0, 0, 0).lerpVectors(f.a0, f.a1, e); if (this.oc) this.oc.target.copy(a); this.at.copy(a); if (f.t === 1) this.fly = null; moving = true; }
-    if ((this.rpm > 0 || this.spin > .01) && !still.matches) { for (const p of Object.values(this.parts)) if (p.spin) p.group.rotation.x += dt * 7 * this.spin * (p.spin === true ? 1 : p.spin); moving = true; }
+    if ((this.rpm > 0 || this.spin > .01) && !still.matches) { for (const p of Object.values(this.parts)) if (p.spin) p.group.rotation.x += dt * 6.1448 * this.spin * (p.spin === true ? 1 : p.spin); moving = true; }
     if (this.room && this.room.root.visible) this.room.update(dt); return moving;
   }
-  tick(now, frame) {
-    const dt = Math.max(0, Math.min(.05, (now - this.clock) / 1000)); if (this.r.xr.isPresenting) { this.clock = now; this.step(dt); this.listener(); this.on.xr?.(frame, dt); this.r.render(this.scene, this.cam); return; }
-    if (!this.visible || document.hidden) { this.clock = now; return; }
-    this.clock = now; const mv = this.step(dt); if (this.oc) { this.oc.update(); } else this.cam.lookAt(this.at);
-    this.on.frame?.(dt, now); this.listener(); if (!mv && --this.needs < 0) return;
-    this.mirrored(); if (this.comp && this.q > 0) this.comp.render(dt); else this.r.render(this.scene, this.cam);
-    if (dt < .05) { this.ema = this.ema * .96 + dt * 40; if (this.ema > 30 && this.q > 0 && (this.slow = (this.slow || 0) + 1) > 50) { this.q--; this.slow = 0; this.resize(); } }
+  /** Compile everything in the background, pick a quality this computer can hold, then start. The picture underneath stays until then. */
+  async start() {
+    this.step(.01); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at); const r = this.r, gl = r.getContext(), px = new Uint8Array(4);
+    const warm = async () => { r.setRenderTarget(this.comp ? this.comp.renderTarget1 : null); try { await r.compileAsync(this.scene, this.cam); } catch {} r.setRenderTarget(null); }, breathe = () => new Promise(f => setTimeout(f, 30));
+    const time = n => { let b = 1e9; for (let i = 0; i < n; i++) { const a = performance.now(); this.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); b = Math.min(b, performance.now() - a); } return b; };
+    await warm(); r.shadowMap.needsUpdate = true; this.draw(); await breathe(); let ms = this.best ? 0 : time(2); if (ms > 15 && this.q) this.setQ(this.q > 1 ? 1 : 0); this.cost = ms; { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.soft = /swiftshader|llvmpipe|basic render|software/i.test(n); } if (ms > 40) { this.weak = true; this.resize(); }
+    this.clock = performance.now(); r.setAnimationLoop((t, f) => this.tick(t, f)); this.on.ready?.();
+    // strong graphics card: add contact shading, glow and reflections, prepared off to the side so nothing stalls
+    if (!this.best && !this.phone && this.q === 1 && ms < 5) { await breathe(); const go = async q => { const old = this.q; this.q = q; this.resize(); const c = this.comp; this.comp = null; this.q = old; r.setRenderTarget(c.renderTarget1); try { await r.compileAsync(this.scene, this.cam); } catch {} r.setRenderTarget(null); c.dispose(); this.setQ(q); await breathe(); return time(2); }; if (await go(2) > 9) this.setQ(1); else if (time(1) < 5) { this.setQ(3); if (time(2) > 9) this.setQ(2); } }
+    (self.requestIdleCallback || setTimeout)(() => { const d = new THREE.Mesh(this.meshes[0].geometry, this.heatMat), x = new THREE.Mesh(this.meshes[0].geometry, this.xm); d.position.y = x.position.y = -50; this.scene.add(d, x); r.compileAsync(this.scene, this.cam).finally(() => this.scene.remove(d, x)); });
   }
-  mirrored(force) { const m = this.mirror; if (!m) return; const on = this.q > 1 && this.v.room > .5; m.u.mirK.value = on ? 1 : 0; this.mf = !this.mf; if (on && (this.mf || force)) m.render(this.r, this.scene, this.cam, FLOOR, [this.room.floor, this.floor, this.arrow, ...this.room.rays]); }
+  setQ(q) { this.q = q; this.slow = 0; this.ema = 16; try { localStorage.setItem('sw-q', q); } catch {} this.resize(); }
+  draw() { this.mirrored(); if (this.comp) this.comp.render(.016); else this.r.render(this.scene, this.cam); }
+  tick(now, frame) {
+    if (this.r.xr.isPresenting) { const dt = Math.max(0, Math.min(.05, (now - this.clock) / 1000)); this.clock = now; this.step(dt); this.listener(); this.on.xr?.(frame, dt); this.r.render(this.scene, this.cam); return; }
+    if (!this.visible || document.hidden) { this.clock = now; return; }
+    // full speed while someone is using it, calmer when nobody is
+    const live = now - this.busyAt < 1500 || this.fly || this.drag || this.anims.length || this.easing, gap = now - this.clock; if (gap < (live ? (this.q ? 0 : 28) : this.q ? 30 : 48)) return;
+    const dt = Math.max(0, Math.min(.08, gap / 1000)); this.clock = now; const mv = this.step(dt); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at);
+    this.on.frame?.(dt, now); this.listener(); if (!mv && --this.needs < 0) return; this.draw();
+    if (live && this.was && gap < 250) { this.ema = this.ema * .94 + gap * .06; if (this.ema > 26 && this.q > 0 && ++this.slow > 45) this.setQ(this.q - 1); } this.was = live;
+  }
+  mirrored(force) { const m = this.mirror; if (!m) return; const on = this.q > 2 && this.v.room > .5; m.u.mirK.value = on ? 1 : 0; this.mf = !this.mf; if (on && (this.mf || force || this.best)) m.render(this.r, this.scene, this.cam, FLOOR, [this.room.floor, this.floor, this.arrow, ...this.room.rays]); }
   /** Oil weeps from the worn bearing's housing and drops to the plinth. */
-  drip(dt) { if (!this.drop) { const m = new THREE.MeshPhysicalMaterial({ color: '#2a1905', roughness: .12, clearcoat: 1 }); this.drop = new THREE.Mesh(new THREE.SphereGeometry(.0052, 14, 10), m); this.pool = new THREE.Mesh(new THREE.CircleGeometry(.05, 40).rotateX(-Math.PI / 2), m); this.pool.scale.set(1.3, 1, .8); this.pool.position.set(.112, .1118, .055); this.pool.material.transparent = true; this.rig.add(this.drop, this.pool); } const on = this.fault === 'brgAOuter' && this.v.glow > .3 && this.v.explode < .1 && !this.heat && !this.task; this.drop.visible = this.pool.visible = on; if (!on) return; const f = (this.time % 2.3) / 2.3, g = f < .7 ? 0 : (f - .7) / .3; this.drop.position.set(.108, .214 - g * g * .10, .03); this.drop.scale.set(1, f < .7 ? .4 + f : 1.35, 1); this.pool.scale.set(.5 + this.v.glow, 1, .35 + .5 * this.v.glow); }
+  drip(dt) { if (!this.drop) { const m = new THREE.MeshStandardMaterial({ color: '#1c1003', envMapIntensity: .35, roughness: .22 }); this.drop = new THREE.Mesh(new THREE.SphereGeometry(.0052, 14, 10), m); this.pool = new THREE.Mesh(new THREE.CircleGeometry(.05, 40).rotateX(-Math.PI / 2), m); this.pool.scale.set(1.3, 1, .8); this.pool.position.set(.112, .1118, .055); this.pool.material.transparent = true; this.rig.add(this.drop, this.pool); } const on = this.fault === 'brgAOuter' && this.v.glow > .3 && this.v.explode < .1 && !this.heat && !this.task; this.drop.visible = this.pool.visible = on; if (!on) return; const f = (this.time % 2.045) / 2.045, g = f < .7 ? 0 : (f - .7) / .3; this.drop.position.set(.108, .214 - g * g * .10, .03); this.drop.scale.set(1, f < .7 ? .4 + f : 1.35, 1); this.pool.scale.set(.5 + this.v.glow, 1, .35 + .5 * this.v.glow); }
   /* ---- hands-on repair: drag a part along its real direction, or tap bolts and switches ---- */
   setTask(k) { this.task = k; this.drag = null; this.hand = {}; this.arrow.visible = !!k; if (!k) return; const d = V(...(k.dir || [0, -1, 0])).normalize(), c = this.centre(k.anchor, true).add(V(...(this.off[k.anchor] || [0, 0, 0]))).add(V(...(k.at || [0, 0, 0]))); this.arrow.userData = { d: k.dir ? d : d.clone().negate(), p: k.dir ? c.clone().addScaledVector(d, .06) : c.clone().addScaledVector(d, -.12) }; this.arrow.position.copy(this.arrow.userData.p); this.arrow.quaternion.setFromUnitVectors(V(0, 1, 0), d); this.needs = 4; }
   hits(ray, near = .05) { const k = this.task; if (!k) return null; const w = V(0, 0, 0), test = id => { w.copy(this.centre(id)); return ray.distanceToPoint(w); }; if (k.bolts) { let b = null, m = near * 1.3; for (const id of k.bolts) if (this.parts[id].group.visible) { const q = test(id); if (q < m) { m = q; b = id; } } return b; }
@@ -122,7 +134,7 @@ export class Twin {
   pointer() { const el = this.r.domElement, ray = e => { const b = el.getBoundingClientRect(); this.ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1), this.cam); return this.ray.ray.clone(); };
     el.addEventListener('pointerdown', e => { if (!this.task || !this.grab(ray(e))) return; this.busy = true; e.stopImmediatePropagation(); if (this.oc) this.oc.enabled = false; el.setPointerCapture(e.pointerId); }, true); el.addEventListener('pointermove', e => { if (this.drag) { this.pull(ray(e)); e.stopImmediatePropagation(); } else if (this.task) el.style.cursor = this.hits(ray(e)) ? 'grab' : ''; }, true);
     const up = () => { this.release(); if (this.oc) this.oc.enabled = true; el.style.cursor = ''; setTimeout(() => { this.busy = false; }, 60); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
-  still(w, h) { this.step(9); this.step(9); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at); this.r.shadowMap.needsUpdate = true; this.mirrored(1); if (this.comp && !this.phone) this.comp.render(.016); else this.r.render(this.scene, this.cam); }
+  still(w, h) { this.step(9); this.step(9); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at); this.r.shadowMap.needsUpdate = true; this.mirrored(1); this.draw(); }
 }
 const along = (ray, p, d) => { const w = p.clone().sub(ray.origin), b = ray.direction.dot(d), den = 1 - b * b; return den < .02 ? 0 : (b * w.dot(ray.direction) - w.dot(d)) / den; };
 function makeArrow() { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#ffb300', depthTest: false, transparent: true, toneMapped: false, fog: false }), a = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .09, 16).translate(0, .045, 0), m), b = new THREE.Mesh(new THREE.ConeGeometry(.022, .045, 24).translate(0, .11, 0), m); a.renderOrder = b.renderOrder = 20; g.add(a, b); return g; }
