@@ -12,8 +12,8 @@ export function studioEnv(renderer, look = 'day') {
 /** The hall as the metal sees it: a few flat boxes, so start-up needs no heavy shaders. */
 export function hallEnv(renderer) {
   const s = new THREE.Scene(), P = (c, i, w, h, x, y, z, ry = 0, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m); };
-  P('#7b7e77', .62, 40, 40, 3, -.95, 0, 0, -Math.PI / 2); P('#59605b', .35, 40, 40, 3, 4.6, 0, 0, Math.PI / 2);
-  for (const [x, z, r] of [[3, -9, 0], [3, 7, 0], [-7, 0, Math.PI / 2], [13, 0, Math.PI / 2]]) { P('#c3c3b4', .75, 40, 3.8, x, 2.7, z, r); P('#5d7f6c', .5, 40, 1.5, x, .1, z * .999, r); }
+  P('#c9ccc4', .62, 40, 40, 3, -.95, 0, 0, -Math.PI / 2); P('#59605b', .35, 40, 40, 3, 4.6, 0, 0, Math.PI / 2);
+  for (const [x, z, r] of [[3, -9, 0], [3, 7, 0], [-7, 0, Math.PI / 2], [13, 0, Math.PI / 2]]) { P('#eef0ea', .95, 40, 3.8, x, 2.7, z, r); P('#b9c8bd', .75, 40, 1.5, x, .1, z * .999, r); }
   for (let i = 0; i < 4; i++) P('#fdf8ea', 4.2, 2.7, 2, -5 + i * 4.4, 2.6, -8.9); for (let i = 0; i < 3; i++) P('#fdf8ea', 5, 2.2, 2.7, -6.9, 2.2, 4 - i * 3.8, Math.PI / 2);
   P('#ff7a30', 2.2, 1.4, 1.2, -4, .3, -5.6, Math.PI / 2); P('#39708c', .6, 20, .4, 3, -.3, -2.6); P('#d8a210', .5, 2.4, 2, 1, .8, -5.4);
   for (const x of [-3.6, .4, 4.2]) for (const z of [-5.6, -1.2, 3.4]) P('#fff3d8', 14, .6, .6, x, 3.3, z, 0, Math.PI / 2);

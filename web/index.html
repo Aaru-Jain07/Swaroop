@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Swaroop is an XR digital twin of a motor and pump. Touch a part to hear it, see inside with X-ray, heat and pulled-apart views, find a failing bearing, see how many days are left, price the repair day and run the pump for less. English and Hindi. Predictive maintenance website and app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A living 3D twin of your motor and pump. It finds the wear, says how many days are left and picks the cheapest day to fix it.">
-<meta name="theme-color" content="#cfd8d4">
+<meta name="theme-color" content="#eef1ec">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sg.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="film/d/000.webp" media="(min-width:761px)" fetchpriority="high"><link rel="preload" as="image" href="film/p/000.webp" media="(max-width:760px)" fetchpriority="high">
@@ -18,10 +18,10 @@
 <nav><a class="hide" href="#home" data-t="nav_home">Home</a><a class="hide" href="#features" data-t="nav_feat">Features</a><a class="hide" href="#how" data-t="nav_how">How it works</a><a class="hide" href="#faq" data-t="nav_faq">FAQ</a><button class="lang" id="lang" data-lang>हिन्दी</button></nav></header>
 <main>
 <section class="story" id="home"><div class="stage">
-  <div id="gl"><picture><source media="(max-width:760px)" srcset="film/p/000.webp"><img src="film/d/000.webp" alt="Green motor and pump in a factory hall, red-hot castings moving behind it" fetchpriority="high" style="width:100%;height:100%"></picture></div><svg id="leader" aria-hidden="true"><path fill="none" stroke="#16241c" stroke-width="1.6"/><circle r="5" fill="#16241c"/></svg>
+  <div id="gl"><picture><source media="(max-width:760px)" srcset="film/p/000.webp"><img src="film/d/000.webp" alt="A factory hall from above: a mechanic listens to a pump, an engineer checks her tablet, red-hot castings roll past two line workers" fetchpriority="high" style="width:100%;height:100%"></picture></div><svg id="leader" aria-hidden="true"><path fill="none" stroke="#16241c" stroke-width="1.6"/><circle r="5" fill="#16241c"/></svg>
   <div class="probe" id="probe" aria-live="polite"><b></b><canvas width="576" height="108"></canvas><span></span></div>
-  <article class="ch on"><h1 data-t="h0">Machines speak before they break.</h1><p data-t="p0">Touch any part to hear how it is running. Swaroop finds the wear, says how many days are left and picks the cheapest day to fix it.</p><div class="row"><a class="btn" href="app/index.html" data-t="open">Open the live machine</a></div></article>
-  <article class="ch"><h2 data-t="hf">When this pump stops, the whole line stops.</h2><p data-t="pf"></p></article>
+  <article class="ch on"><h1 data-t="h0">Machines speak before they break.</h1><p data-t="p0">One worn pump can stop a whole casting line. Swaroop finds the wear early, says how many days are left and picks the cheapest day to fix it.</p><div class="row"><a class="btn" href="app/index.html" data-t="open">Open the live machine</a></div></article>
+  <article class="ch"><h2 data-t="hl">Hear what a good mechanic hears.</h2><p data-t="pl"></p></article>
   <article class="ch"><h2 data-t="h1">The casing turns to glass.</h2><p id="p1"></p></article>
   <article class="ch"><h2 data-t="h2">The repair manual opens itself.</h2><p data-t="p2"></p></article>
   <article class="ch"><h2 data-t="h3">Fix it on the cheapest day.</h2><p data-t="p3"></p></article>
@@ -30,6 +30,7 @@
   <div class="hint" id="hint"><button id="hush" data-t="stop" hidden>Stop sound</button><span data-t="tap_hear">Tap a part to hear it</span></div>
   <div class="dots" id="dots" aria-hidden="true"></div>
 </div></section>
+<section class="s month" id="month"><div class="w"><div class="mh"><h2 data-t="m_title"></h2><p data-t="m_p"></p></div><div id="months"></div><p class="mn" data-t="m_note"></p></div></section>
 <section class="s" id="features"><div class="w"><h2 data-t="f_title"></h2><div class="feat">
   <figure><img src="img/xray.webp" alt="" loading="lazy"><figcaption><h3 data-t="f1"></h3><p data-t="f1p"></p></figcaption></figure>
   <figure><img src="img/heat.webp" alt="" loading="lazy"><figcaption><h3 data-t="f2"></h3><p data-t="f2p"></p></figcaption></figure>

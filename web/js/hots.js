@@ -1,2 +1,2 @@
-// Where each part sits in the first film picture (0..1), and how big its touch area is. Measured from the live twin.
-export const HOTS = {"d": {"front": [0.7586, 0.612, 0.8], "motor": [0.5315, 0.5913, 1.35], "coupling": [0.6594, 0.5966, 0.7], "pump": [0.8786, 0.6395, 1]}, "p": {"front": [0.6251, 0.3718, 0.8], "motor": [0.2077, 0.3602, 1.35], "coupling": [0.4439, 0.363, 0.7], "pump": [0.8411, 0.3873, 1]}};
+// Where each part sits in the second film picture (0..1), and how big its touch area is. Measured from the live twin.
+export const HOTS = {"d": {"front": [0.7134, 0.6956, 0.8], "motor": [0.5619, 0.6708, 1.35], "coupling": [0.6476, 0.6803, 0.7], "pump": [0.7903, 0.7207, 1]}, "p": {"front": [0.5242, 0.431, 0.8], "motor": [0.2477, 0.4177, 1.35], "coupling": [0.4049, 0.4227, 0.7], "pump": [0.662, 0.4447, 1]}};

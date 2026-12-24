@@ -1,3 +1,4 @@
 - three.js r188, MIT (web/vendor)
 - Space Grotesk, IBM Plex Mono, Mukta: SIL Open Font License 1.1
 - web/data/real-*.wav: three 4-second excerpts, Case Western Reserve University Bearing Data Center (6205-2RS, 2 hp load, 0.007 inch faults, 12 kHz; healthy excerpt resampled). Credit CWRU. No explicit licence is stated on the mirror used, so check the terms before commercial use.
+- web/people/*.bin: bodies made from the MakeHuman base mesh, skeleton and skin weights, CC0 1.0 (makehumancommunity.org). Clothing, helmets, textures and movement are our own.

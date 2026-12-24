@@ -17,9 +17,9 @@ Needs Node 18+. There is nothing to install. The packed scripts in `web/dist` ar
 
 ## 90-second judge tour
 
-1. **Landing:** touch a part to see its signal, tap to hear it. Scroll: the casing turns to glass, a drawing becomes the real machine and comes apart.
+1. **Landing:** a working hall seen from above. Scroll to the mechanic at Pump 2, touch a part to see its signal, tap to hear it. Then the casing turns to glass, a drawing becomes the real machine and comes apart. **The same month, twice** compares a breakdown with a planned repair, using the engine's own prices.
 2. **Machine:** drag the day slider and watch the bearing wear out, fail and get repaired. Try X-ray, Pull apart and Heat.
-   Press **Factory** to see all three pumps and the casting line their water cools. When a pump is locked off, the line stops.
+   Press **Factory** to see all three pumps, the people at work and the casting line their water cools. Floor bands and hanging boards show each pump's state. When a pump is locked off, the line stops and the line workers stop too.
 3. **Repair plan:** every coming day has a price in rupees. Change your costs and the best day moves. Approve it, then do the repair with your own hands: tap the bolts, drag the guard, casing, impeller and housing off, change the bearing.
 4. **Run cheaper:** the best pump speed for each hour, from pump physics and the power price.
 5. **Check a real machine:** open a real recording of a broken bearing, or your own.
@@ -52,8 +52,9 @@ The same engine (`web/js/engine`) runs in the browser and on the server. There i
 | `dsp.js`, `bearing.js`, `diagnose.js` | Signal maths, bearing tones, fault naming |
 | `life.js`, `plan.js` | Days left, repair-day prices |
 | `process.js` | Pump curves and the cheapest 24-hour plan (dynamic programming) |
-| `web/js/twin/` | The machine, built in code: no downloaded 3D models |
+| `web/js/twin/` | The machine, built in code |
 | `web/js/twin/room.js` | The factory hall and the casting line |
+| `web/js/twin/people.js`, `crew.js`, `web/people/` | The seven workers. Bodies start from MakeHuman's CC0 mesh; clothes, paint, poses and tools are ours |
 | `web/js/twin/fx.js` | Contact shading and floor reflection |
 | `web/js/film.js`, `web/film/` | The landing page's scroll film: pictures filmed from the live twin, so the page opens at once and never drops frames |
 | `web/js/xr.js` | Phone AR and headset VR (WebXR) |

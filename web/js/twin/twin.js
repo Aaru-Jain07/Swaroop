@@ -8,12 +8,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildMachine } from './machine.js';
 import { hallEnv, xrayMaterial, thermalMaterial } from './studio.js';
 import { Room, FLOOR, BAYS } from './room.js';
+import { Crew } from './crew.js';
 import { AOPass, Mirror } from './fx.js';
 
 const V = (a, b, c) => new THREE.Vector3(a, b, c), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 export class Twin {
-  constructor(el, { bg = '#cfd8d4', floor = '#cfd8d4', controls = false, fov = 27, room = true, best = false, phone = innerWidth < 760 } = {}) {
+  constructor(el, { bg = '#cfd8d4', floor = '#cfd8d4', controls = false, fov = 27, room = true, best = false, base = '', phone = innerWidth < 760 } = {}) {
     this.el = el; this.phone = phone; this.fov = fov;
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .84; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.localClippingEnabled = true;
@@ -21,7 +22,7 @@ export class Twin {
     const s = this.scene = new THREE.Scene(); this.bg = new THREE.Color(bg); this.bg0 = new THREE.Color(bg); s.background = this.bg; s.environment = hallEnv(r); s.environmentIntensity = .95; s.fog = new THREE.Fog(bg, 4.8, 10);
     this.cam = new THREE.PerspectiveCamera(fov, 1, .04, 30); this.cam.position.set(1, .72, 2.05); this.at = V(.06, .36, 0);
     const sun = this.sun = new THREE.DirectionalLight('#fff1dc', 3.1); sun.position.set(-1.4, 3.2, 2.2); sun.castShadow = true; const m = phone ? 1024 : 2048; sun.shadow.mapSize.set(m, m);
-    Object.assign(sun.shadow.camera, { left: -1.5, right: 1.9, top: 1.4, bottom: -1.2, near: .5, far: 8 }); sun.shadow.radius = 4; sun.shadow.bias = -.0004; sun.shadow.normalBias = .003; s.add(sun, sun.target);
+    Object.assign(sun.shadow.camera, { left: -2.1, right: 2.1, top: 2.0, bottom: -1.6, near: .5, far: 8 }); sun.shadow.radius = 4; sun.shadow.bias = -.0004; sun.shadow.normalBias = .003; s.add(sun, sun.target);
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: floor, roughness: .55, envMapIntensity: .55, transparent: true })); this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = FLOOR + .003; this.floor.receiveShadow = true; s.add(this.floor);
     
     this.tint(new THREE.Color(bg)); this.rig = new THREE.Group(); s.add(this.rig); this.contact = contactShadow(); this.rig.add(this.contact); this.plinth = new THREE.Mesh(new THREE.BoxGeometry(1.74, .42, .82), new THREE.MeshStandardMaterial({ color: '#a3a49c', roughness: .95 })); this.plinth.position.y = -.211; this.plinth.castShadow = this.plinth.receiveShadow = true; this.rig.add(this.plinth);
@@ -39,7 +40,7 @@ export class Twin {
     this.glow = new THREE.PointLight('#ff5a1f', 0, .8, 2); this.rig.add(this.glow);
     this.hover = null; this.rpm = 1; this.spin = 1; this.ray = new THREE.Raycaster(); this.fly = null; this.needs = 3; this.visible = true; this.shift = [0, 0]; this.on = {};
     if (controls) { const c = this.oc = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.dampingFactor = .08; c.minDistance = .45; c.maxDistance = 5.5; c.maxPolarAngle = 1.62; c.enablePan = false; c.target.copy(this.at); c.addEventListener('start', () => { this.fly = null; }); c.addEventListener('change', () => { this.needs = Math.max(this.needs, 2); }); }
-    if (room) { this.mirror = phone ? null : new Mirror(); this.room = new Room(this.m, this.mirror, { phone: phone && !best }); s.add(this.room.root); }
+    if (room) { this.mirror = phone ? null : new Mirror(); this.room = new Room(this.m, this.mirror, { phone: phone && !best }); s.add(this.room.root); this.crew = this.room.crew = new Crew(this.room, { base, fine: best, few: phone && !best }); this.room.root.add(this.crew.root); this.crew.ready.then(() => { this.r.shadowMap.needsUpdate = true; this.needs = 4; r.compileAsync(s, this.cam).catch(() => {}); }); }
     this.arrow = makeArrow(); this.arrow.visible = false; this.rig.add(this.arrow); this.pointer();
     this.best = best; const saved = +(() => { try { return localStorage.getItem('sw-q') ?? -1; } catch { return -1; } })(); this.q = best ? 3 : saved >= 0 ? saved : phone ? 1 : 1; this.ema = 16; this.slow = 0;
     this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el);
@@ -56,8 +57,8 @@ export class Twin {
   /** Backdrop colour. Lifted before the film curve so it lands on the colour asked for. */
   tint(c) { this.tone = this.tone || new THREE.Color(); this.tone.copy(c); this.scene.background.copy(c).multiplyScalar(this.comp ? 1.42 : 1); this.scene.fog.color.copy(c).multiplyScalar(1.42); this.floor.material.color.copy(c).multiplyScalar(.6); this.needs = 3; }
   set(t) { Object.assign(this.t, t); this.needs = Math.max(this.needs, 3); }
-  mode(m) { this.setHeat(m === 'heat'); this.set({ xray: m === 'xray' ? 1 : 0, explode: m === 'apart' ? 1 : 0, room: this.room ? { xray: .4, apart: .34, heat: .6 }[m] ?? 1 : 0 }); if (this.oc) this.oc.maxDistance = m === 'factory' ? 9 : 5.5; }
-  spots() { return BAYS.map(x => { const p = V(x, .98, 0).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h - 30, front: p.z < 1 }; }); }
+  mode(m) { this.setHeat(m === 'heat'); this.set({ xray: m === 'xray' ? 1 : 0, explode: m === 'apart' ? 1 : 0, room: this.room ? { xray: .4, apart: .34, heat: .6 }[m] ?? 1 : 0 }); if (this.oc) this.oc.maxDistance = m === 'factory' ? 16 : 5.5; }
+  spots() { return BAYS.map(x => { const p = V(x, -.30, .62).project(this.cam); return { x: (p.x + 1) / 2 * this.w, y: (1 - p.y) / 2 * this.h - 16, front: p.z < 1 }; }); }
   listener() { if (!this.on.ear) return; const c = this.r.xr.isPresenting ? this.r.xr.getCamera() : this.cam; this.on.ear(c.getWorldPosition(V(0, 0, 0)), V(0, 0, -1).transformDirection(c.matrixWorld), V(0, 1, 0).transformDirection(c.matrixWorld)); }
   bay(i) { if (!this.room || this.room.i === i) return; const dx = BAYS[i] - this.rig.position.x; this.rig.position.x = BAYS[i]; this.room.at(i); this.cam.position.x += dx; this.at.x += dx; if (this.oc) this.oc.target.x += dx; if (this.fly) { this.fly.p0.x += dx; this.fly.a0.x += dx; } this.sun.position.x = BAYS[i] - 1.4; this.sun.target.position.x = BAYS[i]; this.r.shadowMap.needsUpdate = true; this.m.setLabel('PUMP ' + [2, 5, 7][i]); this.setFault(this.fault, this.t.glow); this.needs = 4; }
   setHeat(on) { if (on === this.heat) return; this.heat = on; for (const o of this.meshes) { o.material = on ? this.heatMat : o.userData.real; } this.applyFault(); this.needs = 3; }
@@ -88,13 +89,13 @@ export class Twin {
     if (this.fault) { const c = this.centre(this.fault); this.rig.worldToLocal(c); this.glow.position.set(c.x, c.y, c.z + .1); } this.glow.intensity = v.glow * .3; this.contact.material.opacity = .6 * (1 - .4 * v.explode); if (this.bloom) this.bloom.strength = Math.max(v.glow * .12, v.room * .10);
     const seen = xr > .01 || v.explode > .01 || v.sketch > .001 || Object.keys(this.off).length > 0 || !!this.task || Object.keys(this.hand).length > 0; for (const id of this.m.inside) this.parts[id].holder.visible = seen;
     const inner = !this.heat && xr < .5 && v.sketch < .01; for (const o of this.decals) o.visible = inner || o.userData.part === 'isolator' && !this.heat;
-    const rm = this.room ? v.room : 0, fg = this.scene.fog; this.plinth.visible = rm < .02 && !this.inAR; if (this.room && fg) { this.room.root.visible = rm > .02; fg.near = rm > .02 ? 2.4 + 5.6 * rm : 4.8; fg.far = rm > .02 ? 6 + 34 * rm : 10; const so = Math.min(1, Math.max(0, 1 - rm / .3)); this.floor.visible = so > .01; this.floor.material.opacity = so; const open = v.explode < .06 && !this.off.casing && !this.hand.casing; this.room.bay[this.room.i].visible = open; }
+    if (this.crew) { this.away = damp(this.away || 0, this.room?.repair ? 1 : 0, 5, dt); this.crew.veil(Math.min(1, Math.max(0, 1.15 - 1.3 * Math.max(v.xray, v.explode * 2, this.away)))); } const rm = this.room ? v.room : 0, fg = this.scene.fog; this.plinth.visible = rm < .02 && !this.inAR; if (this.room && fg) { this.room.root.visible = rm > .02; fg.near = rm > .02 ? 2.4 + 9 * rm : 4.8; fg.far = rm > .02 ? 6 + 26 * rm : 10; const so = Math.min(1, Math.max(0, 1 - rm / .3)); this.floor.visible = so > .01; this.floor.material.opacity = so; const open = v.explode < .06 && !this.off.casing && !this.hand.casing; this.room.bay[this.room.i].visible = open; }
     this.spin = damp(this.spin, this.rpm, 2.2, dt); const sp = this.spin, T = this.time, amp = still.matches ? 0 : sp * (.00012 + .0016 * v.glow * v.glow) * (1 - v.explode); this.m.root.position.set(Math.sin(T * 82.955) * amp * .5, Math.sin(T * 98.317 + 1) * amp + Math.sin(T * 61.448) * amp * .4, Math.sin(T * 70.665 + 2) * amp);
     this.m.flow.uniforms.t.value += dt * sp; this.m.flow.uniforms.b.value = this.fault === 'impeller' ? .15 + .55 * v.glow : .10; const pr = sp * (.62 - (this.fault === 'impeller' ? .24 * v.glow : 0)) + (still.matches ? 0 : sp * (.004 + .05 * v.glow) * (Math.sin(T * 12.2896) + Math.sin(T * 30.724) * .6)); this.m.needle.rotation.z = -Math.PI * (.75 + 1.5 * Math.max(0, pr));
     this.drip(dt); if (this.task && this.arrow.visible) { const a = this.arrow, k = this.task; a.position.copy(a.userData.p).addScaledVector(a.userData.d, still.matches ? .03 : .03 + .025 * Math.sin(T * 4)); moving = true; }
     if (this.fly) { const f = this.fly; f.t = Math.min(1, f.t + dt * 1000 / f.ms); const e = f.t < .5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2; this.cam.position.lerpVectors(f.p0, f.p1, e); const a = V(0, 0, 0).lerpVectors(f.a0, f.a1, e); if (this.oc) this.oc.target.copy(a); this.at.copy(a); if (f.t === 1) this.fly = null; moving = true; }
     if ((this.rpm > 0 || this.spin > .01) && !still.matches) { for (const p of Object.values(this.parts)) if (p.spin) p.group.rotation.x += dt * 6.1448 * this.spin * (p.spin === true ? 1 : p.spin); moving = true; }
-    if (this.room && this.room.root.visible) this.room.update(dt); return moving;
+    if (this.room && this.room.root.visible) { this.room.update(dt); this.shade = (this.shade || 0) + 1; if (this.q > 0 && (this.best || this.shade % (this.q > 1 ? 2 : 4) === 0)) this.r.shadowMap.needsUpdate = true; } return moving;
   }
   /** Compile everything in the background, pick a quality this computer can hold, then start. The picture underneath stays until then. */
   async start() {
