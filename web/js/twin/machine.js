@@ -37,7 +37,7 @@ function sweep(P, rad, seg = 40) { // tube with changing radius along points P
 }
 
 /* ---------- surface maps, painted once from layered noise ---------- */
-function noiseMaps(kind, size = 512, seed = 7) {
+export function noiseMaps(kind, size = 512, seed = 7) {
   let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const oct = (f) => { const g = Array.from({ length: f * f }, rnd); return (x, y) => { const X = x * f, Y = y * f, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, q = (a, b) => g[((b % f + f) % f) * f + (a % f + f) % f], k = t => t * t * (3 - 2 * t); const a = k(u), b = k(v); return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }; };
   const O = kind === 'brushed' ? [oct(4), oct(256)] : [oct(5), oct(18), oct(64), oct(190)];
@@ -46,7 +46,7 @@ function noiseMaps(kind, size = 512, seed = 7) {
     const u = x / size, v = y / size; let h, r;
     if (kind === 'brushed') { h = O[1](u * .02, v) * .5; r = .6 + .25 * O[0](u, v) + .15 * O[1](u * .05, v); }
     else { const a = O[0](u, v), b = O[1](u, v), c = O[2](u, v), d = O[3](u, v); h = kind === 'cast' ? c * .5 + d * .75 : b * .15 + c * .2 + d * .1; r = .62 + .28 * a + .16 * b - .06 * d; }
-    const i = y * size + x; H[i] = h; const g = Math.max(0, Math.min(255, r * 255)); R.set([255, g, 255, 255], i * 4);
+    const i = y * size + x; H[i] = h; const g = Math.max(0, Math.min(255, r * 255)); R.set([O[0](u * 2 + .3, v * 2 + .7) * 255, g, (O.length > 2 ? O[2](v, u) * .55 + O[3](v, u) * .45 : O[1](u, v)) * 255, 255], i * 4);
   }
   const k = kind === 'cast' ? 3.2 : 1.1;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const q = (a, b) => H[((y + b + size) % size) * size + (x + a + size) % size], dx = (q(-1, 0) - q(1, 0)) * k, dy = (q(0, -1) - q(0, 1)) * k, l = Math.hypot(dx, dy, 1); Nn.set([(dx / l * .5 + .5) * 255, (dy / l * .5 + .5) * 255, (1 / l * .5 + .5) * 255, 255], (y * size + x) * 4); }
@@ -54,32 +54,44 @@ function noiseMaps(kind, size = 512, seed = 7) {
   return { rough: T(R), normal: T(Nn) };
 }
 /** World-space (triplanar) mapping, so no part shows a stretched or repeating texture. */
-function triplanar(m, scale) {
+export function triplanar(m, scale, wear = {}) {
+  const { dust = 0, chip = 0, rust = 0, oil = 0, grime = 0, ws = 1 } = wear, F = v => v.toFixed(3);
   m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp; varying vec3 vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position; vOn=normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp; varying vec3 vOn; vec3 tw(){vec3 w=pow(abs(normalize(vOn)),vec3(4.));return w/(w.x+w.y+w.z);} vec4 tri(sampler2D t){vec3 p=vOp*' + scale.toFixed(1) + ',w=tw();return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z;}')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * tri(roughnessMap).g;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp; varying vec3 vOn; varying vec3 vOnn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position; vOn=normal; vOnn=normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp; varying vec3 vOn; float wO=0.; float wC=0.; vec3 tw(){vec3 w=pow(abs(normalize(vOn)),vec3(4.));return w/(w.x+w.y+w.z);} vec4 tri(sampler2D t){vec3 p=vOp*' + scale.toFixed(1) + ',w=tw();return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z;}')
+      .replace('#include <common>', '#include <common>\nvec3 triAt(sampler2D t, vec3 p){vec3 w=pow(abs(normalize(WN)),vec3(4.));w/=(w.x+w.y+w.z);return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}'.replace('WN', 'vOnn').replace('vec3 triAt', 'varying vec3 vOnn;\nvec3 triAt'))
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 g=mix(triAt(roughnessMap,vOp*${F(1.9 * ws)}),triAt(roughnessMap,vOp.zxy*${F(.83 * ws)}+.21),.45), h=triAt(roughnessMap,vOp*${F(5.7 * ws)}+.37); vec3 N=normalize(vOn);
+    wC=${F(chip)}*smoothstep(.625,.655,h.b*.62+g.r*.40+.05*(1.-smoothstep(-.25,.05,vOp.y)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.10,.085,.07),vec3(.23,.10,.045),step(.52,h.r)),wC);
+    float ru=${F(rust)}*smoothstep(.45,.72,g.r*.5+h.b*.55); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.20,.085,.035),vec3(.34,.16,.06),h.r),ru); wC=max(wC,ru);
+    diffuseColor.rgb*=1.-${F(grime)}*smoothstep(.35,.8,g.r)*.45;
+    float du=${F(dust)}*smoothstep(.35,.95,N.y)*(.35+.65*g.r); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.365,.31),du*.62); wC=max(wC,du*.8);
+    float ax=min(min(abs(vOp.x-.108),abs(vOp.x-.262)),abs(vOp.x+.128)); wO=${F(oil)}*exp(-ax*ax/.0011)*smoothstep(.03,-.05,vOp.y)*smoothstep(.25,.6,h.b+.25*g.r); diffuseColor.rgb*=1.-.78*wO; }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * tri(roughnessMap).g; roughnessFactor=mix(mix(roughnessFactor,.88,wC),.16,wO);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-wC;')
+      .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>')
       .replace('#include <normal_fragment_maps>', 'vec3 nT=tri(normalMap).xyz*2.-1.; normal=normalize(normal+(nT.x*normalize(dFdx(vViewPosition)+1e-6)+nT.y*normalize(dFdy(vViewPosition)+1e-6))*normalScale.x);');
   };
-  m.customProgramCacheKey = () => 'tri' + scale; return m;
+  m.customProgramCacheKey = () => 'tri' + scale + JSON.stringify(wear); return m;
 }
 
 export function buildMachine({ paint = '#5f7a5c', pumpPaint = '#5f7a5c' } = {}) {
   const cast = noiseMaps('cast'), pnt = noiseMaps('paint', 512, 11), br = noiseMaps('brushed', 512, 5);
-  const M = (o, maps, sc, n) => triplanar(new THREE.MeshPhysicalMaterial({ ...o, roughnessMap: maps.rough, normalMap: maps.normal, normalScale: new THREE.Vector2(n, n) }), sc);
+  const M = (o, maps, sc, n, w) => triplanar(new THREE.MeshPhysicalMaterial({ ...o, roughnessMap: maps.rough, normalMap: maps.normal, normalScale: new THREE.Vector2(n, n) }), sc, w);
   const mat = {
-    paint: M({ color: paint, roughness: .62, metalness: 0, clearcoat: .35, clearcoatRoughness: .38 }, pnt, 7, .16),
-    pump: M({ color: pumpPaint, roughness: .7, metalness: 0, clearcoat: .28, clearcoatRoughness: .45 }, cast, 6, .34),
-    dark: M({ color: '#23282a', roughness: .62, metalness: .1 }, pnt, 7, .2),
+    paint: M({ color: paint, roughness: .62, metalness: 0, clearcoat: .22, clearcoatRoughness: .5 }, pnt, 7, .2, { dust: .8, chip: .85, oil: .9, grime: .8 }),
+    pump: M({ color: pumpPaint, roughness: .7, metalness: 0, clearcoat: .28, clearcoatRoughness: .5 }, cast, 6, .36, { dust: .75, chip: .8, oil: 1, grime: .9 }),
+    dark: M({ color: '#2b3032', roughness: .66, metalness: .1 }, pnt, 7, .25, { dust: 1, chip: .9, grime: .6 }),
     steel: M({ color: '#c3c7c9', roughness: .36, metalness: 1 }, br, 9, .08),
     race: new THREE.MeshPhysicalMaterial({ color: '#dfe3e6', roughness: .13, metalness: 1 }),
-    bolt: M({ color: '#9aa0a3', roughness: .42, metalness: 1 }, pnt, 20, .1),
+    bolt: M({ color: '#9aa0a3', roughness: .46, metalness: 1 }, pnt, 20, .15, { rust: .75, dust: .3 }),
     iron: M({ color: '#6d7073', roughness: .6, metalness: .85 }, cast, 8, .3),
     copper: M({ color: '#c4733a', roughness: .38, metalness: .9 }, br, 14, .5),
     bronze: M({ color: '#b98a4a', roughness: .45, metalness: 1 }, cast, 9, .22),
-    guard: new THREE.MeshPhysicalMaterial({ color: '#f0b400', roughness: .42, clearcoat: .5, side: THREE.DoubleSide }),
+    guard: M({ color: '#e8ab00', roughness: .55, clearcoat: .25, side: THREE.DoubleSide }, pnt, 9, .1, { chip: 1, dust: .5, grime: .8 }),
     rubber: new THREE.MeshPhysicalMaterial({ color: '#b3261e', roughness: .7 }),
-    pipe: M({ color: '#8d9699', roughness: .55, metalness: .25 }, pnt, 6, .15),
+    pipe: M({ color: '#39708c', roughness: .6, metalness: 0, clearcoat: .2 }, pnt, 6, .2, { dust: .8, chip: .8, grime: .8 }),
     sensor: new THREE.MeshPhysicalMaterial({ color: '#f4f5f3', roughness: .35, clearcoat: .6 }),
     cable: new THREE.MeshPhysicalMaterial({ color: '#15181a', roughness: .55 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .05, transmission: 0, transparent: true, opacity: .25 }),
@@ -169,17 +181,41 @@ export function buildMachine({ paint = '#5f7a5c', pumpPaint = '#5f7a5c' } = {}) 
   part('casing', { shell: true, ex: [.80, 0, 0] }, [
     [merge([sweep(P, Rr, 40), lathe([[.366, .092], [.366, .118], [.372, .124], [.384, .124], [.440, .118], [.452, .100], [.470, .058], [.500, .046], [.545, .044], [.545, .034], [.500, .036], [.456, .044], [.444, .092], [.366, .092]], 96), fl(.075, .545), at(up(fl(.068, 0)), .412, .185, zD), at(rbox(.05, .075, .06, .006), .412, -.13, .035), at(rbox(.07, .016, .15, .005), .412, -.156, .0)]), 'pump'],
   ]);
-  part('cover', { shell: true, ex: [.38, .0, 0] }, [[lathe([[.312, .040], [.312, .122], [.318, .126], [.364, .126], [.366, .122], [.366, .040], [.356, .036], [.32, .036], [.312, .040]], 96), 'pump'], [bolts(.309, .1125, 8, .006, .008, Math.PI / 8), 'bolt']]);
+  part('cover', { shell: true, ex: [.38, .0, 0] }, [[lathe([[.312, .040], [.312, .122], [.318, .126], [.364, .126], [.366, .122], [.366, .040], [.356, .036], [.32, .036], [.312, .040]], 96), 'pump']]);
   part('pipes', { shell: true, ex: [1.02, 0, 0] }, [
     [merge([at(fl(.075, 0), .5625, 0, 0), ring(.578, .80, .030, .036, .001, 64), at(fl(.075, 0), .80, 0, 0)]), 'pipe'],
     [merge([bolts(.542, .058, 8, .0062, .008), bolts(.584, .058, 8, .0062, .008), bolts(.798, .058, 8, .0062, .008)]), 'bolt'],
   ]);
   part('riser', { shell: true, ex: [.80, .22, 0] }, [
-    [merge([at(up(fl(.068, 0)), .412, .2025, zD), at(up(ring(.218, .55, .029, .035, .001, 64)), .412, 0, zD), at(up(fl(.068, 0)), .412, .55, zD)]), 'pipe'],
+    [merge([at(up(fl(.068, 0)), .412, .2025, zD), at(up(ring(.218, .42, .029, .035, .001, 64)), .412, 0, zD), at(up(ring(.50, .55, .029, .035, .001, 64)), .412, 0, zD), at(up(ring(.405, .422, .029, .044, .001, 48)), .412, 0, zD), at(up(ring(.498, .515, .029, .044, .001, 48)), .412, 0, zD), at(up(fl(.068, 0)), .412, .55, zD)]), 'pipe'],
     [merge([.184, .224, .546].map(y => { const g = up(bolts(0, .052, 8, .0058, .008)); return at(g, .412, y, zD); })), 'bolt'],
     [(() => { const g = new THREE.CylinderGeometry(.034, .034, .02, 48); g.rotateX(Math.PI / 2); return at(merge([crease(g), at(new THREE.CylinderGeometry(.006, .006, .05, 16).rotateX(Math.PI / 2), 0, 0, -.03)]), .412, .37, zD + .085); })(), 'steel'],
     [(() => { const g = new THREE.CircleGeometry(.030, 48); return at(g, .412, .37, zD + .0956); })(), 'sensor'],
   ]);
+
+  /* small real things: plates, stickers, welds, a gauge that works, a sight glass, an isolator */
+  const card = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const decal = (id, on, tex, w, h, p, r, o = {}) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: tex, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, ...o })); q.position.set(...p); q.rotation.set(...r); q.userData = { decal: 1, part: on }; parts[on].group.add(q); return q; };
+  const F = (g, s, w = 600) => { g.font = `${w} ${s}px "Space Grotesk", Mukta, sans-serif`; };
+  const plate = card(512, 300, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#c9ccca'); k.addColorStop(.5, '#e4e6e4'); k.addColorStop(1, '#aeb2b0'); g.fillStyle = k; g.fillRect(0, 0, w, h); g.fillStyle = '#1b2420'; F(g, 40, 700); g.fillText('3-PHASE MOTOR', 26, 56); F(g, 27); [['kW 7.5', 'rpm 1440'], ['V 415', 'A 14.6'], ['Hz 50', 'IP 55'], ['DE 6308', 'NDE 6206']].forEach((r, i) => { g.fillText(r[0], 26, 108 + i * 48); g.fillText(r[1], 270, 108 + i * 48); g.fillRect(20, 118 + i * 48, w - 40, 2); }); for (const [x, y] of [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } });
+  decal('plate', 'tbox', plate, .085, .046, [-.31, .164, .0556], [0, 0, 0], { metalness: .55, roughness: .38 }); parts.tbox.group.children.at(-1).position.set(-.262, .164, .0562); parts.tbox.group.children.at(-1).scale.setScalar(.62);
+  const warn = card(256, 232, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffc61a'; g.strokeStyle = '#14100a'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); g.moveTo(w / 2, 14); g.lineTo(w - 14, h - 16); g.lineTo(14, h - 16); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#14100a'; g.beginPath(); g.moveTo(140, 66); g.lineTo(100, 136); g.lineTo(126, 136); g.lineTo(112, 194); g.lineTo(160, 116); g.lineTo(132, 116); g.closePath(); g.fill(); });
+  decal('warn', 'tbox', warn, .042, .038, [-.349, .165, .0562], [0, 0, 0], { transparent: true });
+  const pno = card(512, 160, (g, w, h) => { g.fillStyle = '#f2f1ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#16241c'; F(g, 96, 700); g.textAlign = 'center'; g.fillText('PUMP 2', w / 2, 114); }), pnoM = decal('pno', 'base', pno, .20, .058, [.28, .047, .1452], [0, 0, 0]);
+  const arrow = card(256, 96, (g, w, h) => { g.fillStyle = '#d63c0f'; g.beginPath(); g.moveTo(8, 34); g.lineTo(168, 34); g.lineTo(168, 8); g.lineTo(248, 48); g.lineTo(168, 88); g.lineTo(168, 62); g.lineTo(8, 62); g.closePath(); g.fill(); });
+  decal('rot', 'riser', arrow, .07, .026, [.412, .285, zD + .0357], [0, 0, Math.PI / 2], { transparent: true });
+  const weld = (x, y, z, R, ax) => { const gs = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, t = new THREE.SphereGeometry(.0034, 6, 5); t.scale(1, .7, 1.2); gs.push(ax === 'x' ? at(t, x, y + Math.sin(a) * R, z + Math.cos(a) * R) : at(t, x + Math.sin(a) * R, y, z + Math.cos(a) * R)); } return merge(gs); };
+  const add = (id, geo, m, o = {}) => { const q = new THREE.Mesh(geo, m); q.castShadow = q.receiveShadow = true; q.userData = { part: id, base: m, shell: parts[id].shell, ...o }; parts[id].group.add(q); return q; };
+  add('pipes', merge([weld(.580, 0, 0, .0365, 'x'), weld(.799, 0, 0, .0365, 'x')]), mat.iron); add('riser', merge([weld(.412, .220, zD, .0355, 'y'), weld(.412, .549, zD, .0355, 'y')]), mat.iron);
+  const face = card(256, 256, (g, w) => { g.fillStyle = '#f7f7f2'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = '#16211c'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i <= 20; i++) { const a = Math.PI * (.75 + 1.5 * i / 20), l = i % 5 ? 10 : 20; g.lineWidth = i % 5 ? 3 : 5; g.beginPath(); g.moveTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); g.lineTo(128 + Math.cos(a) * (112 - l), 128 + Math.sin(a) * (112 - l)); g.stroke(); if (i % 5 === 0) { F(g, 27, 700); g.fillText(i / 5, 128 + Math.cos(a) * 74, 128 + Math.sin(a) * 74); } } g.lineWidth = 9; g.strokeStyle = '#3f8f5a'; g.beginPath(); g.arc(128, 128, 118, Math.PI * 1.4, Math.PI * 1.75); g.stroke(); g.strokeStyle = '#d63c0f'; g.beginPath(); g.arc(128, 128, 118, Math.PI * 2, Math.PI * 2.25); g.stroke(); F(g, 24); g.fillText('bar', 128, 196); });
+  { const old = parts.riser.group.children.find(o => o.geometry.type === 'CircleGeometry'); old.material = old.userData.base = new THREE.MeshPhysicalMaterial({ map: face, roughness: .4, clearcoat: .9, clearcoatRoughness: .05 }); }
+  const needle = new THREE.Group(); needle.position.set(.412, .37, zD + .0975); { const n = new THREE.Mesh(new THREE.BoxGeometry(.0225, .0016, .0008), new THREE.MeshStandardMaterial({ color: '#b3200a' })); n.position.x = .0085; const c = new THREE.Mesh(new THREE.CylinderGeometry(.0032, .0032, .002, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#16211c' })); needle.add(n, c); } parts.riser.group.add(needle);
+  const flow = new THREE.ShaderMaterial({ transparent: true, uniforms: { t: { value: 0 }, b: { value: .12 } }, vertexShader: 'varying vec3 p,n,v;void main(){p=position;vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 p,n,v;uniform float t,b;float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);}float ns(vec2 q){vec2 i=floor(q),f=fract(q);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}void main(){float a=atan(p.z-' + zD.toFixed(4) + ',p.x-.412);vec2 q=vec2(a*3.,p.y*42.-t*9.);float w=ns(q)*.6+ns(q*2.7+3.)*.4,bub=smoothstep(1.-b*.62,1.-b*.5,ns(vec2(a*9.,p.y*150.-t*22.)));float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.);vec3 c=mix(vec3(.05,.23,.29),vec3(.32,.60,.66),w*.55+f*.5);c=mix(c,vec3(.93),bub*.85);gl_FragColor=vec4(c,.93);\n#include <colorspace_fragment>\n}' });
+  { const w = new THREE.Mesh(new THREE.CylinderGeometry(.029, .029, .078, 36, 1, true).translate(.412, .46, zD), flow), gl = new THREE.Mesh(new THREE.CylinderGeometry(.0335, .0335, .08, 40, 1, true).translate(.412, .46, zD), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .04, transparent: true, opacity: .22, clearcoat: 1, side: THREE.DoubleSide })); gl.renderOrder = 2; w.renderOrder = 1; w.userData = gl.userData = { decal: 1, part: 'riser' }; parts.riser.group.add(w, gl); }
+  part('isolator', { shell: false, on: 'floor', ex: [-.25, 0, 0] }, [[merge([at(rbox(.05, .012, .06, .003), -.64, .006, .13), at(rbox(.022, .40, .022, .003), -.64, .205, .13), at(rbox(.10, .13, .055, .006), -.64, .46, .13)]), 'sensor']]);
+  const handle = new THREE.Group(); handle.position.set(-.64, .455, .160); { const a = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .006, 32).rotateX(Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#f0b400', roughness: .5 })), b = new THREE.Mesh(rbox(.016, .056, .018, .004), new THREE.MeshPhysicalMaterial({ color: '#c02412', roughness: .42, clearcoat: .5 })); b.position.z = .011; for (const o of [a, b]) { o.castShadow = true; o.userData = { decal: 1, part: 'isolator' }; } handle.add(a, b); } parts.isolator.group.add(handle);
+  const lockM = new THREE.Group(); { const b = new THREE.Mesh(rbox(.026, .024, .012, .003), new THREE.MeshPhysicalMaterial({ color: '#c02412', roughness: .4, clearcoat: .6 })), s = new THREE.Mesh(new THREE.TorusGeometry(.009, .0022, 10, 24, Math.PI), mat.race); s.position.y = .012; lockM.add(b, s); lockM.position.set(-.606, .418, .176); lockM.visible = false; } parts.isolator.group.add(lockM);
+  const cb = []; for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i / 8 * Math.PI * 2, id = 'cb' + i; part(id, { ex: [.38, 0, 0] }, [[merge([at(hex(.006, .008), .309, Math.sin(a) * .1125, Math.cos(a) * .1125), at(ring(.3042, .3062, 0, .009, .0004, 20), 0, Math.sin(a) * .1125, Math.cos(a) * .1125), at(rod(.312, .345, .0036, .0005, 14), 0, Math.sin(a) * .1125, Math.cos(a) * .1125)]), 'bolt']]); parts[id].axis = [Math.sin(a) * .1125, Math.cos(a) * .1125]; cb.push(id); }
 
   /* sensors */
   const sens = (x, y) => merge([at(crease(new THREE.CylinderGeometry(.0125, .0125, .028, 32)), x, y + .014, 0), at(crease(new THREE.CylinderGeometry(.009, .0125, .006, 32)), x, y + .031, 0)]);
@@ -187,5 +223,5 @@ export function buildMachine({ paint = '#5f7a5c', pumpPaint = '#5f7a5c' } = {}) 
   part('sensor', { ex: [.12, .46, 0] }, [[sens(.127, .058), 'sensor'], [wire([[.127, .09, 0], [.127, .13, .0], [.10, .15, .05], [.05, .05, .13], [.03, -.12, .16], [.03, -.262, .24], [-.1, -.266, .30]]), 'cable']]);
   part('sensor2', { ex: [.10, .46, 0] }, [[sens(-.128, .121), 'sensor'], [wire([[-.128, .153, 0], [-.128, .19, 0], [-.10, .19, .07], [-.08, .03, .16], [-.07, -.15, .18], [-.09, -.264, .28], [-.2, -.267, .33]]), 'cable']]);
 
-  return { root, parts, mat, shaftHeight: SH };
+  return { root, parts, mat, inside: ['stator', 'impeller', 'seal', ...['brgNDE', 'brgDE', 'brgA', 'brgB'].flatMap(b => [b + 'Outer', b + 'Balls', b + 'Inner'])], shaftHeight: SH, needle, flow, handle, lockM, bolts: cb, zD, setLabel(s) { const c = pno.image, g = c.getContext('2d'); g.fillStyle = '#f2f1ea'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#16241c'; F(g, 96, 700); g.textAlign = 'center'; g.fillText(s, 256, 114); pno.needsUpdate = true; } };
 }
