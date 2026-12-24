@@ -4,6 +4,7 @@ export const INTENTS = [
   ['run', /electric|power|bill|energy|save|cheap(er)? run|tariff|speed|बिजली|बिल|बचत|रफ़्तार|bijli|bachat|kharcha kam/i],
   ['steps', /how (do|to|can).*(repair|fix|change|replace)|steps|guide|कैसे (ठीक|बदल)|कदम|kaise (thik|badl)/i],
   ['plan', /when|which day|cost|price|repair|fix|rupee|कब|खर्च|कितने (पैसे|रुपये)|मरम्मत|kab|kitna paisa/i],
+  ['why', /why|proof|sure|evidence|how do you know|क्यों|सबूत|कैसे पता|kyu|kyon|saboot/i],
   ['days', /how (many|long)|days|life|left|last|fail|कितने दिन|दिन|कब तक|टूट|kitne din|kab tak/i],
   ['sound', /hear|listen|sound|noise|आवाज़|सुना|awaaz|suna/i],
   ['look', /show|inside|see|x-?ray|where|दिखा|अंदर|कहाँ|dikha|andar|kahan/i],
@@ -18,6 +19,7 @@ export function assistant(el, btn, A) {
   function answer(q) {
     const s = A.cur(), k = intent(q), small = innerWidth < 900 ? () => setTimeout(() => close(), 900) : () => {};
     if (k === 'what') return add(t({ ok: 't_ok', done: 't_done', early: 't_early' }[s.phase] || 't_' + s.cause) + '. ' + t({ ok: 'w_ok', done: 'w_done', early: 'w_early', fail: 'w_urgent' }[s.phase] || 'w_' + s.cause));
+    if (k === 'why') { add(t('sw_why')); A.go('machine'); setTimeout(() => A.why(true), 80); return small(); }
     if (k === 'days') return add(s.plan ? t('sw_days', { a: Math.round(s.f.p10), b: Math.round(s.f.p90), c: Math.round(s.f.p50) }) : t('w_' + (s.phase === 'done' ? 'done' : s.phase === 'ok' ? 'ok' : 'early')));
     if (k === 'plan') { if (!s.plan) return add(t('pl_none') + '. ' + t('pl_none_p')); add(t('best', { day: dow(s.plan.best.dow) + ', ' + A.when(s.plan.best.day) }) + ' ' + t('best_c', { a: inr(s.plan.best.expected), b: inr(s.plan.broken) })); return A.go('plan'), small(); }
     if (k === 'steps') { add(t('sw_steps')); A.go('machine'); setTimeout(() => A.guide(0), 80); return small(); }
