@@ -1,91 +1,213 @@
-# Swaroop स्वरूप
+<div align="center">
 
-**Machines speak before they break.** Swaroop is an XR digital twin of a motor and pump. It hears a part wearing out, shows it inside the machine, says how many days are left, and picks the cheapest day to fix it. English and Hindi.
+<a href="https://swaroop-nine.vercel.app"><img src="docs/hero.svg" alt="Swaroop: Machines speak before they break. A mechanic listens to a pump in a factory hall." width="100%"></a>
 
-![Landing page](docs/hero.jpg)
+**Live:** https://swaroop-nine.vercel.app · **Code:** https://github.com/Aaru-Jain07/Swaroop
 
-## Run it
+### A pump bearing starts to chip. Nobody can see it or feel it. Swaroop hears it, shows it inside the machine, and says: repair on Sunday, ₹2,700. Wait until it breaks, ₹60,800.
+
+![Dependencies](https://img.shields.io/badge/server%20packages-0-1f4a35?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-30%20passing-2f7d55?style=for-the-badge)
+![Recorded faults caught](https://img.shields.io/badge/recorded%20faults%20caught-60%20of%2060-c63a0c?style=for-the-badge)
+![Languages](https://img.shields.io/badge/languages-English%20·%20हिंदी-e0a11b?style=for-the-badge)
+![XR](https://img.shields.io/badge/WebXR-AR%20·%20VR-1f4a35?style=for-the-badge)
+![Keys](https://img.shields.io/badge/API%20keys%20needed-0-2f7d55?style=for-the-badge)
+
+### [▶ Watch the demo play itself](https://swaroop-nine.vercel.app/app/index.html#demo) &nbsp;·&nbsp; [Open the live machine](https://swaroop-nine.vercel.app/app/index.html)
+
+**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda<br>
+<sub>Realms 2.0 · XR-Based Industrial Digital Twin for Predictive Maintenance and Process Optimization</sub>
+
+<img src="docs/demo.webp" alt="Walk-through: the factory from above, the mechanic at Pump 2, the glass casing, enlarged vibration, the evidence, the repair plan and the hands-on repair" width="88%">
+
+</div>
+
+---
+
+## ⚡ 60-second summary for judges
+
+| | |
+|---|---|
+| **What it is** | A digital twin of a motor and pump that you can walk around, see through and take apart. It finds a part that is wearing out, says how many days are left, and picks the cheapest day to fix it. |
+| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): nine scenes, about 80 seconds, on the real controls. No sign-up and nothing to install. |
+| **Why it matters** | One worn pump can stop a whole casting line. In the sample factory the same bearing costs **₹2,700** if it is changed on Sunday and **₹60,800** if it breaks on a working day. |
+| **What is new** | It shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
+| **How it knows** | Bearing geometry and signal maths. There is no trained model and no language model, so nothing can invent a number. |
+| **Runs on** | Laptop and phone browsers. AR on an AR-capable Android phone (Chrome), VR on a Quest headset. |
+| **Honest limits** | The demo machine's 30 days of wear are simulated, and no live sensor is connected yet. [Full list ↓](#-what-is-proven-and-what-is-not) |
+
+### How it answers the problem statement
+
+| The brief asks for | In Swaroop |
+|---|---|
+| **Industrial digital twin** | A motor, pump and factory hall that change with the readings |
+| **Predictive maintenance** | The worn part, a range of days left, and a price for every repair day |
+| **Process optimization** | [Run cheaper](https://swaroop-nine.vercel.app/app/index.html#run): the best pump speed for each hour of the day |
+| **XR** | The pump at full size in AR, the whole walkable factory in VR |
+
+## ▶ Judge's 5-minute tour
+
+1. **The hall.** Scroll the [landing page](https://swaroop-nine.vercel.app). Seven people are at work. Stop at the mechanic and tap a part to hear it.
+2. **The machine.** [Open it](https://swaroop-nine.vercel.app/app/index.html) and drag the day slider. The bearing wears out, fails and gets repaired.
+3. **Look inside.** Try **X-ray**, **Pull apart** and **Heat**.
+4. **Vibration.** Today's machine stands in front of the same machine on day 0, in slow motion. The body moves the same as when healthy. Only the bearing housing jumps, by a few millionths of a millimetre.
+5. **Why it thinks so.** The knock rate stands on the outer ring's mark, and each other cause shows why it lost.
+6. **Factory.** Floor bands and hanging boards show the state of all three pumps.
+7. **[Repair plan](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then do the repair: tap the bolts, drag the guard, casing and impeller off, change the bearing. The casting line stops, and so do its workers.
+8. **[Check a real machine](https://swaroop-nine.vercel.app/app/index.html#check).** Open a real recording of a broken bearing, or your own.
+9. **Ask Swar**, the robot, "why?" or "कितने दिन बचे हैं?"
+
+## 📸 Inside
+
+| | |
+|---|---|
+| <img src="docs/real.jpg" alt="The machine page: a mechanic listens to the pump, with days left and repair prices beside it"> **Machine.** The answer, the days left and three prices | <img src="docs/xray.jpg" alt="X-ray view: a glass casing with the worn front bearing marked"> **X-ray.** The worn part, inside a glass casing |
+| <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
+| <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/factory.jpg" alt="The factory from above with three pumps, workers and a casting line"> **Factory.** Three pumps and the line they cool |
+
+<details><summary><b>More pictures: pulled apart, run cheaper, a real recording, the same month twice</b></summary>
+
+| | |
+|---|---|
+| <img src="docs/apart.jpg" alt="The machine pulled apart along its shaft"> **Pull apart.** Every part along its shaft | <img src="docs/run.jpg" alt="The best pump speed for each hour"> **Run cheaper.** Pump more when power is cheap |
+| <img src="docs/check.jpg" alt="A real recording checked, outer ring damaged"> **Check a real machine.** A real broken bearing, named | <img src="docs/month.jpg" alt="The same month with and without Swaroop, 60,800 against 2,700 rupees"> **The same month, twice.** Without and with Swaroop |
+
+</details>
+
+## 🧰 What it does
+
+| | |
+|---|---|
+| 👂 **Hears** | Finds the tiny repeating knocks a worn bearing makes, under the noise of a running machine |
+| 🔎 **Names** | Outer ring, inner ring, ball, out of line, out of balance, or a starved pump. If nothing is clearly ahead, it names no part |
+| 📅 **Counts** | Days left as a range, from 2,000 possible futures |
+| 💰 **Prices** | The expected cost of repairing on each coming day, with your own output, part and labour prices |
+| 🔧 **Guides** | A seven-step repair you do by hand, or press **Do it for me** |
+| ⚡ **Saves power** | A 24-hour pump speed plan from pump physics, tank size and power prices |
+| 📱 **Checks yours** | Record on a phone, or open a WAV or CSV file. It is read on your device |
+| 🤖 **Answers** | Swar understands English, Hindi and Hinglish, and answers with the engine's numbers only |
+| 🥽 **Steps out** | The pump on your floor in AR. In VR, grab parts with the controllers, and the knock gets louder as you lean in |
+
+## 🏗️ How it works
+
+```mermaid
+flowchart LR
+  A[Sensor reading, WAV<br>or phone recording] --> B[Envelope analysis<br>in 6 bands]
+  B --> C[Match against<br>bearing geometry]
+  C --> D{Clear answer?}
+  D -->|yes| E[Named fault<br>with evidence]
+  D -->|no| U[Says it is unclear]
+  E --> F[Growth trend<br>2,000 futures]
+  F --> G[Days left<br>as a range]
+  G --> H[Price of every<br>repair day]
+  H --> I[You approve]
+  E --> T[3D twin · AR · VR]
+```
+
+### From first knock to repair
+
+```mermaid
+sequenceDiagram
+  participant M as Machine
+  participant S as Swaroop
+  participant O as Owner
+  participant T as Technician
+  M->>S: vibration reading
+  S->>S: 86 knocks a second = outer ring of a 6205
+  S->>O: front bearing, days left, a price for each day
+  O->>S: approve Sunday
+  S->>T: job note and seven-step guided repair
+  T->>M: new bearing
+  M->>S: back to its normal level
+```
+
+<details><summary><b>The maths, in plain words</b></summary>
+
+- **A chip makes a click, not a tone.** Each time a ball rolls over it, the housing rings at a few kHz. Swaroop takes the outline (envelope) of that ringing and counts how often it repeats.
+- **The count names the part.** Ball count, ball size, ring size and shaft speed fix how often each part would knock. For a 6205 bearing at 1,440 rpm the outer ring gives 86.0 a second.
+- **Wear grows by a steady percentage.** Swaroop finds the day it began, fits the growth and runs 2,000 futures. The middle 80% becomes the days-left range.
+- **Every day gets a price.** Lost output, part and labour, plus the chance that it breaks first. A Sunday or a power cut costs no output.
+- **Pump speed** is planned with dynamic programming over 24 hours of water demand, tank level and power price.
+
+</details>
+
+The same engine in `web/js/engine` runs in the browser, on the server and in the tests.
+
+## 🎬 The factory
+
+Everything runs in the browser with three.js. The machine, hall, casting line, clothes, tools and every movement are made in code. The workers' bodies start from MakeHuman's free data.
+
+- **The landing page is a film shot from the live twin.** It uses 121 pictures on laptops and 66 on phones, so the page opens quickly and scrolls smoothly on weak graphics chips.
+- **The app is live 3D.** It lowers its own quality when a device is slow, and shows a picture first while the 3D loads.
+- **People react.** Lock the pump off and the line stops, and the line workers stop with it.
+
+## 🚀 Run it
 
 ```bash
+git clone https://github.com/Aaru-Jain07/Swaroop.git
+cd Swaroop
 python dev_server.py      # http://localhost:8000  (or: npm start)
 npm test                  # 30 checks
 ```
 
-Needs Node 18+. There is nothing to install. The packed scripts in `web/dist` are included; after editing `web/js`, run `npm i && npm run build`. Without Node the site still runs; only `/api` is missing.
+Needs Node 18 or newer and nothing else. Without Node the site still opens, but the `/api` addresses do not work. After editing `web/js`, run `npm i && npm run build` to repack the scripts.
 
-**Deploy:** push to GitHub, import the repo in Vercel, keep every default. `vercel.json` sets up the site and the API.
+**Deploy:** import the repo in Vercel and keep every default. `vercel.json` has the settings, and there are no keys to add. AR and VR need an `https` link.
 
-## 90-second judge tour
-
-**Short on time?** Press **Watch the demo** in the app: about 80 seconds, nine scenes, wear to repair, playing itself on the real controls.
-
-1. **Landing:** a working hall seen from above. Scroll to the mechanic at Pump 2, touch a part to see its signal, tap to hear it. Then the casing turns to glass, a drawing becomes the real machine and comes apart. **The same month, twice** compares a breakdown with a planned repair, using the engine's own prices.
-2. **Machine:** drag the day slider and watch the bearing wear out, fail and get repaired. Try X-ray, Pull apart and Heat.
-   **Vibration** puts today's machine beside the same machine on day 0, in slow motion, with the real movement enlarged by the amount printed on screen. **Why it thinks so** shows the readings behind the answer and why six other causes were turned down.
-   Press **Factory** to see all three pumps, the people at work and the casting line their water cools. Floor bands and hanging boards show each pump's state. When a pump is locked off, the line stops and the line workers stop too.
-3. **Repair plan:** every coming day has a price in rupees. Change your costs and the best day moves. Approve it, then do the repair with your own hands: tap the bolts, drag the guard, casing, impeller and housing off, change the bearing.
-4. **Run cheaper:** the best pump speed for each hour, from pump physics and the power price.
-5. **Check a real machine:** open a real recording of a broken bearing, or your own.
-6. **View in AR:** the pump at full size on an AR-capable Android phone (Chrome), or the whole walkable factory in a Quest headset. Grab parts with the controllers; the knock gets louder as you lean in. AR and VR need an `https` link.
-
-| The twin | A real recording |
-|---|---|
-| ![App](docs/app0.jpg) | ![Check](docs/app1.jpg) |
-
-![The factory the pumps keep running](docs/factory.jpg)
-
-## How it works
-
-```mermaid
-flowchart LR
-  A[Sensor, WAV or phone recording] --> B[Envelope analysis in 6 bands]
-  B --> C[Match against bearing geometry]
-  C --> D[Named fault, or 'unclear']
-  D --> E[Growth trend, 2,000 futures]
-  E --> F[Days left as a range]
-  F --> G[Price of every repair day]
-  G --> H[You approve]
-  D --> I[3D twin, AR, VR]
-```
-
-The same engine (`web/js/engine`) runs in the browser and on the server. There is no trained model and no language model, so nothing can invent a number.
-
-| File | Job |
-|---|---|
-| `dsp.js`, `bearing.js`, `diagnose.js` | Signal maths, bearing tones, fault naming |
-| `life.js`, `plan.js` | Days left, repair-day prices |
-| `motion.js` | Real movement in millimetres, for the enlarged Vibration view |
-| `process.js` | Pump curves and the cheapest 24-hour plan (dynamic programming) |
-| `web/js/twin/` | The machine, built in code |
-| `web/js/twin/room.js` | The factory hall and the casting line |
-| `web/js/twin/people.js`, `crew.js`, `web/people/` | The seven workers. Bodies start from MakeHuman's CC0 mesh; clothes, paint, poses and tools are ours |
-| `web/js/twin/fx.js` | Contact shading and floor reflection |
-| `web/js/film.js`, `web/film/` | The landing page's scroll film: pictures filmed from the live twin, so the page opens at once and never drops frames |
-| `web/js/xr.js` | Phone AR and headset VR (WebXR) |
-
-## API for sensors
+<details><summary><b>API for sensors</b></summary>
 
 ```bash
 curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
   -d '{"samples":[...8192 to 60000 readings in g...],"fs":12000,"bearing":"6205","rpm":1440}'
 ```
 
-Also `GET /api/machine?id=bearing&day=20`, `GET /api/optimise?water=620&tank=180`, `GET /api/health`.
+| Address | Gives |
+|---|---|
+| `POST /api/diagnose` | The fault in one reading |
+| `GET /api/machine?id=bearing&day=20` | The demo machine on any day |
+| `GET /api/optimise?water=620&tank=180` | The cheapest 24-hour pump plan |
+| `GET /api/health` | Whether the server is up |
 
-## What is proven, and what is not
+</details>
+
+## ✅ What is proven, and what is not
 
 | Claim | Status |
 |---|---|
-| Faults caught on real recordings | **60 of 60** four-second clips at motor loads not used for tuning, given a healthy recording of the same machine first |
-| Right part named | **49 of 60** (outer ring 26/28, inner ring 12/16, ball 11/16) |
-| False alarms | 0, but on only 2 healthy clips: too few to be sure |
-| With no healthy recording first | 50 of 60 flagged; 41 of the 42 parts it named with confidence were right. Measured on all four loads |
-| Days-left range | Held the truth for 331 of 400 **simulated** machines (83%, target 80%) |
-| Demo machine and factory | Simulated wear, read by the real engine. The hall and casting line are an illustration |
-| AR and VR | Tested in an emulated Quest 3 only. **Not yet tried on a real phone or headset** |
-| Phone microphone accuracy | Not proven. Needs a field trial |
-| Costs and power prices | Samples. Replace with your own |
+| Faults caught on real recordings | ✅ **60 of 60** four-second clips, at motor loads not used for tuning, given a healthy recording of the same machine first |
+| Right part named | 🟡 **49 of 60** (outer ring 26/28, inner ring 12/16, ball 11/16) |
+| False alarms | 🟡 0, but on only 2 healthy clips: too few to be sure |
+| With no healthy recording first | 🟡 50 of 60 flagged. 41 of the 42 parts it named with confidence were right. Measured on all four loads |
+| Days-left range | 🟡 Held the truth for 331 of 400 **simulated** machines (83%, target 80%) |
+| Demo machine and factory | 🔵 Simulated wear, read by the real engine. The hall and casting line are an illustration |
+| Costs and power prices | 🔵 Samples. Replace them with your own |
+| AR and VR | ⚪ Tested in an emulated Quest 3 only. **Not yet tried on a real phone or headset** |
+| Live sensor feeding the twin | ⚪ Not built yet. The API can check one reading at a time |
+| Phone microphone accuracy | ⚪ Not proven. Needs a field trial |
 
-Data: [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter). Loads of 0 and 1 hp were used while tuning, 2 and 3 hp were held out. The same test bearings appear at every load, so this is not a test on unseen machines. Re-run with `node bench/cwru.mjs <folder>`.
+**About the test data:** the recordings come from the [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter). Loads of 0 and 1 hp were used while tuning, and 2 and 3 hp were held out. The same test bearings appear at every load, so this is not a test on unseen machines. Run it again with `node bench/cwru.mjs <folder>`.
 
-Team **Mariners**: Aaradhya Jain, Aaditya Kore, Vivan Chheda.
+**Next:** a vibration sensor on a real motor that moves the twin live, then trials on a real phone and headset.
+
+## 📁 What is in the repo
+
+| Path | What it holds |
+|---|---|
+| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `process.js` plans pump speed, `motion.js` measures real movement |
+| [`web/js/twin/`](web/js/twin) | The 3D: `machine.js`, `room.js` (the hall), `people.js` and `crew.js` (the workers) |
+| [`web/js/`](web/js) | The app, the landing film, the self-playing demo, the evidence panel, Swar, AR and VR |
+| [`web/film/`](web/film), [`web/people/`](web/people) | The landing film's pictures and the workers' bodies |
+| [`server.js`](server.js), [`api/`](api) | The server and API, with no packages |
+| [`bench/`](bench) | The accuracy test on real recordings, and the build script |
+| [`tests/`](tests) | 30 automated tests |
+
+## 🙏 Credits
+
+three.js (MIT) · Space Grotesk, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman base bodies (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
+
+<div align="center">
+
+**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda<br>
+<sub>Dwarkadas J. Sanghvi College of Engineering, Mumbai</sub>
+
+</div>
