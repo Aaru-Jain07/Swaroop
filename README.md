@@ -15,7 +15,7 @@
 
 ### [▶ Watch the demo play itself](https://swaroop-nine.vercel.app/app/index.html#demo) &nbsp;·&nbsp; [Open the live machine](https://swaroop-nine.vercel.app/app/index.html)
 
-**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda<br>
+**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda · Vivaan Bhimani<br>
 <sub>Realms 2.0 · XR-Based Industrial Digital Twin for Predictive Maintenance and Process Optimization</sub>
 
 <img src="docs/demo.webp" alt="Walk-through: the factory from above, the mechanic at Pump 2, the glass casing, enlarged vibration, the evidence, the repair plan and the hands-on repair" width="88%">
@@ -215,7 +215,7 @@ three.js (MIT) · Space Grotesk, IBM Plex Mono and Mukta (SIL Open Font License)
 
 <div align="center">
 
-**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda<br>
+**Team Mariners** · Aaradhya Jain · Aaditya Kore · Vivan Chheda · Vivaan Bhimani<br>
 <sub>Dwarkadas J. Sanghvi College of Engineering, Mumbai</sub>
 
 </div>
