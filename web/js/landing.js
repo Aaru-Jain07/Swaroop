@@ -29,16 +29,16 @@ function months() {
 }
 addEventListener('lang', words); $('#lang').onclick = toggle; words();
 Promise.all([fetch('data/cwru-result.json').then(r => r.json()), load()]).then(([b]) => { bench = b; st = state('bearing', 20); if (st.f.onset) ONSET = Math.round(st.f.onset); words(); });
-addEventListener('scroll', () => $('#top').classList.toggle('solid', scrollY > $('#home').offsetHeight - 80), { passive: true });
+let S0 = 0, SH = 1, solid = false; const measure = () => { const s = $('#home'); S0 = s.offsetTop; SH = s.offsetHeight; }; measure(); addEventListener('resize', measure); addEventListener('scroll', () => { const on = scrollY > SH - 80; if (on !== solid) $('#top').classList.toggle('solid', solid = on); }, { passive: true });
 
 /* ---- the scroll film ---- */
 const N = 6, chs = $$('.ch'), story = $('#home'); $('#dots').innerHTML = chs.map((_, i) => `<a href="#" tabindex="-1" data-i="${i}"></a>`).join('');
 $('#dots').onclick = e => { const i = e.target.dataset?.i; if (i == null) return; e.preventDefault(); scrollTo({ top: story.offsetTop + (story.offsetHeight - innerHeight) * i / (N - 1), behavior: still ? 'auto' : 'smooth' }); };
 const film = window.film = new Film($('#gl'), { phone: phone() }), hold = u => { u = Math.min(1, Math.max(0, (u - .2) / .6)); return u; };
-let ch = -1, x = 0, raf = 0, last = 0; const prog = () => Math.min(1, Math.max(0, (scrollY - story.offsetTop) / (story.offsetHeight - innerHeight))) * (N - 1);
+let ch = -1, x = 0, raf = 0, last = 0; const prog = () => Math.min(1, Math.max(0, (scrollY - S0) / (SH - innerHeight))) * (N - 1);
 function chapter(v) { const i = Math.round(v); if (i === ch) return; ch = i; chs.forEach((c, k) => c.classList.toggle('on', k === i)); $$('#dots a').forEach((a, k) => a.classList.toggle('on', k === i)); $('#cal').classList.toggle('on', i === 4); $('.stage').classList.toggle('clear', i === 3); $('#hint').style.visibility = i === 1 ? '' : 'hidden'; if (i !== 1) quiet(); else setTimeout(() => { if (ch === 1 && !cur) show('front'); }, 500); }
 /** Runs only while the picture is catching up with the scroll, then stops. */
-function run(now) { const t = prog(), dt = Math.min(.05, (now - last) / 1000 || .016); last = now; x = still ? Math.round(t) : x + (t - x) * (1 - Math.exp(-dt * 11)); if (Math.abs(t - x) < .002) x = t; const i = Math.min(N - 2, Math.floor(x)); film.to(i + hold(x - i)); raf = x === t ? 0 : requestAnimationFrame(run); }
+function run(now) { const t = prog(), dt = Math.max(.004, Math.min(.05, (now - last) / 1000)); last = now; x = still ? Math.round(t) : x + (t - x) * (1 - Math.exp(-dt * 11)); if (Math.abs(t - x) < .002) x = t; const i = Math.min(N - 2, Math.floor(x)); film.to(i + hold(x - i)); if (x !== t) raf = requestAnimationFrame(run); else raf = film.settle() ? requestAnimationFrame(run) : 0; }
 const kick = () => { chapter(prog()); if (!raf) { last = performance.now(); raf = requestAnimationFrame(run); } }; addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { place(); }); 
 
 /* ---- touch a part, hear it ---- */

@@ -16,15 +16,19 @@ export function flows(s, eff = [1, 1, 1], P = PUMP, L = PLANT) {
 /** Rupees of remaining life used in one hour at full speed: the price of a breakdown spread over the hours left. Healthy pumps: a bearing over 20,000 h. */
 export const lifePrice = p => p.left ? p.broken / Math.max(6, p.left * 24) : 2650 / 20000;
 const LV = 60, NAMES = [2, 5, 7];
-const table = pumps => { const eff = pumps.map(p => p.eff ?? 1), T = [], S = pumps.map(p => p.off ? [0] : SPEEDS.filter(s => s <= (p.max ?? 1))); for (const a of S[0]) for (const b of S[1]) for (const c of S[2]) { const f = flows([a, b, c], eff); if (f.ok) T.push({ s: [a, b, c], ...f, life: [a, b, c].reduce((x, s, i) => x + wear(s) * lifePrice(pumps[i]), 0) }); } return T; };
+/** How water splits between pumps depends on their speeds alone, so each combination is worked out once and kept. A pump's health only scales its power. */
+const HYD = new Map(), hyd = s => { const k = s[0] * 1e6 + s[1] * 1e3 + s[2]; let f = HYD.get(k); if (!f) HYD.set(k, f = flows(s)); return f; };
+const table = pumps => { const T = [], S = pumps.map(p => p.off ? [0] : SPEEDS.filter(s => s <= (p.max ?? 1))), eff = pumps.map(p => p.eff ?? 1), W = pumps.map(lifePrice); for (const a of S[0]) for (const b of S[1]) for (const c of S[2]) { const s = [a, b, c], f = hyd(s); if (!f.ok) continue; const kw = f.kw.map((v, i) => v / eff[i]); T.push({ s, q: f.q, kw, total: f.total, power: kw[0] + kw[1] + kw[2], ok: true, on: (a > 0) + (b > 0) + (c > 0), life: wear(a) * W[0] + wear(b) * W[1] + wear(c) * W[2] }); } return T; };
+/** Work through the combinations a few at a time while the page is idle, so the first plan is ready at once. */
+export function* prepare() { for (const a of SPEEDS) for (const b of SPEEDS) { for (const c of SPEEDS) hyd([a, b, c]); yield; } }
 /** Exact 24-hour plan over tank level (dynamic programming). pumps: [{ left, broken, off, max, eff }]. left = days left at today's way of running. */
 export function planPlant({ pumps = [{}, {}, {}], perDay = PLANT.perDay, tank = PLANT.tank, tariff = TARIFF, care = 1 } = {}) {
   const T = table(pumps), step = tank / LV, lo = Math.ceil(.15 * LV), start = Math.round(.5 * LV); let V = new Float64Array(LV + 1).fill(Infinity); for (let l = start; l <= LV; l++) V[l] = 0; const pick = [];
   for (let h = 23; h >= 0; h--) {
-    const use = perDay * DEMAND[h], N = new Float64Array(LV + 1).fill(Infinity), C = new Int16Array(LV + 1).fill(-1), cost = T.map(t => t.power * tariff[h] + care * t.life + t.s.filter(Boolean).length * .02);
+    const use = perDay * DEMAND[h], N = new Float64Array(LV + 1).fill(Infinity), C = new Int16Array(LV + 1).fill(-1), cost = T.map(t => t.power * tariff[h] + care * t.life + t.on * .02);
     // Options that give less water for more money can never win.
     const ord = T.map((_, i) => i).sort((a, b) => cost[a] - cost[b] || T[b].total - T[a].total), keep = []; let best = -1; for (const i of ord) if (T[i].total > best + 1e-9) { best = T[i].total; keep.push(i); }
-    for (let l = lo; l <= LV; l++) for (const i of keep) { const m = Math.floor(l + (T[i].total - use) / step + 1e-9); if (m < lo) continue; const c = cost[i] + V[Math.min(LV, m)] + (m > LV ? .5 * (m - LV) : 0); if (c < N[l]) { N[l] = c; C[l] = i; } }
+    for (const i of keep) { const up = (T[i].total - use) / step + 1e-9, ci = cost[i]; for (let l = lo; l <= LV; l++) { const m = Math.floor(l + up); if (m < lo) continue; const c = m > LV ? ci + V[LV] + .5 * (m - LV) : ci + V[m]; if (c < N[l]) { N[l] = c; C[l] = i; } } }
     V = N; pick[h] = C;
   }
   if (!isFinite(V[start])) return { feasible: false };

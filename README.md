@@ -143,7 +143,7 @@ The same engine in `web/js/engine` runs in the browser, on the server and in the
 
 Everything runs in the browser with three.js. The machine, hall, casting line, clothes, tools and every movement are made in code. The workers' bodies start from MakeHuman's free data.
 
-- **The landing page is a film shot from the live twin.** It uses 121 pictures on laptops and 66 on phones, so the page opens quickly and scrolls smoothly on weak graphics chips.
+- **The landing page is a film shot from the live twin.** It uses 241 pictures on laptops and 131 on phones and mixes neighbours while you scroll, so the page opens quickly and glides on weak graphics chips.
 - **The app is live 3D.** It lowers its own quality when a device is slow, and shows a picture first while the 3D loads.
 - **People react.** Lock the pump off and the line stops, and the line workers stop with it.
 

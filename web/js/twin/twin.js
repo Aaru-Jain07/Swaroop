@@ -44,14 +44,14 @@ export class Twin {
     if (controls) { const c = this.oc = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.dampingFactor = .08; c.minDistance = .45; c.maxDistance = 5.5; c.maxPolarAngle = 1.62; c.enablePan = false; c.target.copy(this.at); c.addEventListener('start', () => { this.fly = null; }); c.addEventListener('change', () => { this.needs = Math.max(this.needs, 2); }); }
     if (room) { this.mirror = phone ? null : new Mirror(); this.room = new Room(this.m, this.mirror, { phone: phone && !best }); s.add(this.room.root); this.crew = this.room.crew = new Crew(this.room, { base, fine: best, few: phone && !best }); this.room.root.add(this.crew.root); this.crew.ready.then(() => { this.r.shadowMap.needsUpdate = true; this.needs = 4; r.compileAsync(s, this.cam).catch(() => {}); }); }
     this.arrow = makeArrow(); this.arrow.visible = false; this.rig.add(this.arrow); this.pointer();
-    this.best = best; const saved = +(() => { try { return localStorage.getItem('sw-q') ?? -1; } catch { return -1; } })(); this.q = best ? 3 : saved >= 0 ? saved : phone ? 1 : 1; this.ema = 16; this.slow = 0;
-    this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el);
+    this.best = best; const saved = +(() => { try { return localStorage.getItem('sw-q') ?? -1; } catch { return -1; } })(); this.q = best ? 3 : saved >= 0 ? saved : 1; this.scale = 1; this.pace = { turn: 0, every: 1, refresh: 16.7, near: [], late: 1, seen: 0, prev: 0, dt: 0, ups: 0 };
+    this.resize(); this.ro = new ResizeObserver(() => { if (Math.max(1, el.clientWidth) === this.w && Math.max(1, el.clientHeight) === this.h) return; this.resize(); if (this.running) this.draw(); }); this.ro.observe(el);
     this.io = new IntersectionObserver(e => { this.visible = e.at(-1).isIntersecting; this.needs = 2; }); this.io.observe(el);
     this.clock = performance.now(); this.busyAt = this.clock; for (const e of ['pointerdown', 'pointermove', 'wheel']) el.addEventListener(e, () => { this.busyAt = performance.now(); }, { passive: true, capture: true });
   }
   resize() {
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight); if (this.r.xr.isPresenting) return;
-    this.w = w; this.h = h; const pr = this.best ? 1 : Math.min(devicePixelRatio || 1, this.phone ? [1, 1.35, 1.6, 1.6][this.q] : [this.weak ? .55 : .8, 1.2, 1.4, 1.5][this.q]); this.r.setPixelRatio(pr); this.r.setSize(w, h); this.cam.aspect = w / h; this.lens();
+    this.w = w; this.h = h; const pr = this.best ? 1 : Math.min(devicePixelRatio || 1, this.phone ? [1, 1.35, 1.6, 1.6][this.q] : [this.weak ? .55 : .8, 1.2, 1.4, 1.5][this.q]) * this.scale; this.r.setPixelRatio(pr); this.r.setSize(w, h); this.cam.aspect = w / h; this.lens();
     this.comp?.dispose(); this.ao?.dispose(); this.comp = this.ao = this.bloom = null; if (this.q > 1 && (!this.phone || this.best)) { const c = this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w * pr, h * pr) })); c.setPixelRatio(pr); c.setSize(w, h); c.addPass(new RenderPass(this.scene, this.cam)); c.addPass(this.ao = new AOPass(this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0, .4, 1.5); c.addPass(this.bloom); c.addPass(new OutputPass()); }
     this.tint(this.tone || this.bg0); if (this.room) for (const o of [...this.room.rays, ...this.room.steam]) o.visible = this.q > 0; this.needs = 3;
   }
@@ -111,31 +111,39 @@ export class Twin {
     this.drip(dt); if (this.task && this.arrow.visible) { const a = this.arrow, k = this.task; a.position.copy(a.userData.p).addScaledVector(a.userData.d, still.matches ? .03 : .03 + .025 * Math.sin(T * 4)); moving = true; }
     if (this.fly) { const f = this.fly; f.t = Math.min(1, f.t + dt * 1000 / f.ms); const e = f.t < .5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2; this.cam.position.lerpVectors(f.p0, f.p1, e); const a = V(0, 0, 0).lerpVectors(f.a0, f.a1, e); if (this.oc) this.oc.target.copy(a); this.at.copy(a); if (f.t === 1) this.fly = null; moving = true; }
     if ((this.rpm > 0 || this.spin > .01) && !still.matches) { for (const p of Object.values(this.parts)) if (p.spin) p.group.rotation.x += dt * (this.shaking ? 3.77 : 6.1448) * this.spin * (p.spin === true ? 1 : p.spin); moving = true; }
-    if (this.room && this.room.root.visible) { this.room.update(dt); this.shade = (this.shade || 0) + 1; if (this.q > 0 && (this.best || this.shade % (this.q > 1 ? 2 : 4) === 0)) this.r.shadowMap.needsUpdate = true; } return moving;
+    if (this.room && this.room.root.visible) { this.room.update(dt); this.shade = (this.shade || 0) + 1; if (this.q > 0 && (this.best || this.shade % (this.scale < 1 ? 3 : 2) === 0)) this.r.shadowMap.needsUpdate = true; } return moving;
   }
   /** Compile everything in the background, pick a quality this computer can hold, then start. The picture underneath stays until then. */
   async start() {
     this.step(.01); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at); const r = this.r, gl = r.getContext(), px = new Uint8Array(4);
     const warm = async () => { r.setRenderTarget(this.comp ? this.comp.renderTarget1 : null); try { await r.compileAsync(this.scene, this.cam); } catch {} r.setRenderTarget(null); }, breathe = () => new Promise(f => setTimeout(f, 30));
     const time = n => { let b = 1e9; for (let i = 0; i < n; i++) { const a = performance.now(); this.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); b = Math.min(b, performance.now() - a); } return b; };
-    await warm(); r.shadowMap.needsUpdate = true; this.draw(); await breathe(); let ms = this.best ? 0 : time(2); if (ms > 15 && this.q) this.setQ(this.q > 1 ? 1 : 0); this.cost = ms; { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.soft = /swiftshader|llvmpipe|basic render|software/i.test(n); } if (ms > 40) { this.weak = true; this.resize(); }
-    this.clock = performance.now(); r.setAnimationLoop((t, f) => this.tick(t, f)); this.on.ready?.();
+    await warm(); r.shadowMap.needsUpdate = true; this.draw(); await breathe(); let ms = this.best ? 0 : time(2); if (ms > 15 && this.q) this.setQ(this.q > 1 ? 1 : 0); this.cost = ms; { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.soft = /swiftshader|llvmpipe|basic render|software/i.test(n); } if (this.soft) this.pace.every = 2; if (ms > 40) { this.weak = true; this.resize(); }
+    this.clock = performance.now(); this.running = true; r.setAnimationLoop((t, f) => this.tick(t, f)); this.on.ready?.();
     // strong graphics card: add contact shading, glow and reflections, prepared off to the side so nothing stalls
     if (!this.best && !this.phone && this.q === 1 && ms < 5) { await breathe(); const go = async q => { const old = this.q; this.q = q; this.resize(); const c = this.comp; this.comp = null; this.q = old; r.setRenderTarget(c.renderTarget1); try { await r.compileAsync(this.scene, this.cam); } catch {} r.setRenderTarget(null); c.dispose(); this.setQ(q); await breathe(); return time(2); }; if (await go(2) > 9) this.setQ(1); else if (time(1) < 5) { this.setQ(3); if (time(2) > 9) this.setQ(2); } }
     (self.requestIdleCallback || setTimeout)(() => { const d = new THREE.Mesh(this.meshes[0].geometry, this.heatMat), x = new THREE.Mesh(this.meshes[0].geometry, this.xm); d.position.y = x.position.y = -50; this.scene.add(d, x); r.compileAsync(this.scene, this.cam).finally(() => this.scene.remove(d, x)); });
   }
-  setQ(q) { this.q = q; this.slow = 0; this.ema = 16; try { localStorage.setItem('sw-q', q); } catch {} this.resize(); }
+  setQ(q) { this.q = q; this.scale = 1; this.pace.late = 1; this.pace.seen = 0; try { localStorage.setItem('sw-q', q); } catch {} this.resize(); }
   draw() { this.mirrored(); if (this.comp) this.comp.render(.016); else this.r.render(this.scene, this.cam); }
   tick(now, frame) {
     if (this.r.xr.isPresenting) { const dt = Math.max(0, Math.min(.05, (now - this.clock) / 1000)); this.clock = now; this.step(dt); this.listener(); this.on.xr?.(frame, dt); this.r.render(this.scene, this.cam); return; }
-    if (!this.visible || document.hidden) { this.clock = now; return; }
-    // full speed while someone is using it, calmer when nobody is
-    const live = now - this.busyAt < 1500 || this.fly || this.drag || this.anims.length || this.easing, gap = now - this.clock; if (gap < (live ? (this.q ? 0 : 28) : this.q ? 30 : 48)) return;
-    const dt = Math.max(0, Math.min(.08, gap / 1000)); this.clock = now; const mv = this.step(dt); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at);
-    this.on.frame?.(dt, now); this.listener(); if (!mv && --this.needs < 0) return; this.draw();
-    if (live && this.was && gap < 250) { this.ema = this.ema * .94 + gap * .06; if (this.ema > 26 && this.q > 0 && ++this.slow > 45) this.setQ(this.q - 1); } this.was = live;
+    const P = this.pace, rest = !this.visible || document.hidden, beat = now - P.prev; P.prev = now; if (rest) { this.clock = now; P.seen = 0; return; }
+    // the screen's own rhythm: the quickest steady gap between refreshes
+    if (beat > 3 && beat < 60) { P.near.push(beat); if (P.near.length === 24) { P.near.sort((x, y) => x - y); if (!P.slow || P.near[12] < P.refresh * .7) { P.refresh = Math.min(P.refresh, P.near[8]); P.slow = false; } P.near.length = 0; } }
+    // draw on every refresh (every second one on very fast screens), always evenly spaced; rest a little after two quiet minutes, sooner on a phone
+    const base = Math.max(1, Math.round(15 / P.refresh)), quiet = now - this.busyAt > (this.phone ? 25e3 : 12e4) && !this.fly && !this.drag && !this.anims.length && !this.easing, every = base * Math.max(P.every, quiet ? 2 : 1); if (++P.turn < every) return; P.turn = 0;
+    const gap = now - this.clock, want = every * P.refresh; this.clock = now; P.dt = Math.abs(gap - P.dt) < P.dt * .35 ? P.dt + (gap - P.dt) * .2 : gap; const dt = Math.max(0, Math.min(.08, P.dt / 1000));
+    const mv = this.step(dt); if (this.oc) this.oc.update(); else this.cam.lookAt(this.at);
+    this.on.frame?.(dt, now); this.listener(); if (!mv && --this.needs < 0) return; if (gap < 250) this.keep(gap / want); this.draw();
   }
-  mirrored(force) { const m = this.mirror; if (!m) return; const on = this.q > 2 && this.v.room > .5; m.u.mirK.value = on ? 1 : 0; this.mf = !this.mf; if (on && (this.mf || force || this.best)) m.render(this.r, this.scene, this.cam, FLOOR, [this.room.floor, this.floor, this.arrow, ...this.room.rays]); }
+  /** Too slow for this computer? First draw a little coarser, then drop effects, and only then draw every second refresh, evenly. */
+  keep(late) { const P = this.pace; P.late += (Math.min(4, late) - P.late) * .05; if (++P.seen < 40) return;
+    // a steady half rate that a coarser picture did not change is the screen or a battery saver, not the graphics: take it as the rhythm
+    if (P.late > 1.85 && P.late < 2.15 && this.scale < .75 && !P.slow) { P.slow = true; P.refresh *= 2; P.late = 1; P.seen = 0; this.scale = 1; this.resize(); return; }
+    if (P.late > 1.22) { P.seen = 0; P.late = 1; P.good = 0; if (this.q > 1) this.setQ(this.q - 1); else if (this.scale > .72) { this.scale = Math.max(.7, this.scale - .15); this.resize(); } else if (this.q) { this.setQ(0); this.scale = .85; this.resize(); } else if (P.every < 2 && !P.slow) P.every = 2; }
+    else if (P.late < 1.06 && this.scale < 1 && P.ups < 2 && (P.good = (P.good || 0) + 1) > 900) { P.good = 0; P.ups++; this.scale = Math.min(1, this.scale + .15); P.seen = 0; this.resize(); } }
+  mirrored(force) { const m = this.mirror; if (!m) return; const on = this.q > 2 && this.v.room > .5; m.u.mirK.value = on ? 1 : 0; if (on && (this.shade & 1 || force || this.best)) m.render(this.r, this.scene, this.cam, FLOOR, [this.room.floor, this.floor, this.arrow, ...this.room.rays]); }
   /** Oil weeps from the worn bearing's housing and drops to the plinth. */
   drip(dt) { if (!this.drop) { const m = new THREE.MeshStandardMaterial({ color: '#1c1003', envMapIntensity: .35, roughness: .22 }); this.drop = new THREE.Mesh(new THREE.SphereGeometry(.0052, 14, 10), m); this.pool = new THREE.Mesh(new THREE.CircleGeometry(.05, 40).rotateX(-Math.PI / 2), m); this.pool.scale.set(1.3, 1, .8); this.pool.position.set(.112, .1118, .055); this.pool.material.transparent = true; this.rig.add(this.drop, this.pool); } const on = this.fault === 'brgAOuter' && this.v.glow > .3 && this.v.explode < .1 && !this.heat && !this.task && !this.shaking; this.drop.visible = this.pool.visible = on; if (!on) return; const f = (this.time % 2.045) / 2.045, g = f < .7 ? 0 : (f - .7) / .3; this.drop.position.set(.108, .214 - g * g * .10, .03); this.drop.scale.set(1, f < .7 ? .4 + f : 1.35, 1); this.pool.scale.set(.5 + this.v.glow, 1, .35 + .5 * this.v.glow); }
   /* ---- hands-on repair: drag a part along its real direction, or tap bolts and switches ---- */

@@ -1,10 +1,10 @@
 import { t, raw, paint, toggle, inr, dow, lang } from './i18n.js';
 import { load, state, today } from './model.js';
-import { signalAt, readDay as readRaw, baseline, FS, SCENARIOS, FAIL, END } from './engine/scenario.js';
+import { signalAt, readDay as readRaw, baseline, FS, SCENARIOS, FAIL, END, fromCard } from './engine/scenario.js';
 import { COSTS, repairDays } from './engine/plan.js';
 import { TARIFF } from './engine/process.js';
 import { STEPS, offsets } from './engine/repair.js';
-import { planPlant, habitPlant, stretch, most, CASES, PLANT } from './engine/plant.js';
+import { planPlant, habitPlant, stretch, most, CASES, PLANT, prepare } from './engine/plant.js';
 import { jobLog, span } from './engine/joblog.js';
 import { motion, GAIN } from './engine/motion.js';
 import { whyHtml } from './why.js';
@@ -17,17 +17,20 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('sw-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sw-' + k, JSON.stringify(v)); } catch {} } };
 export const S = { id: 'bearing', day: 17, mode: 'real', costs: { ...COSTS, ...(store.get('costs') || {}) }, pick: null, run: { perDay: PLANT.perDay, tank: PLANT.tank, eve: 10.2, sun: 6.6, what: 'normal', hour: 8, old: false }, step: -1, ok: false, st: null };
 let tw = null, bench, life, playing = false, sound = false;
-const seenDays = new Map(), readDay = (id, d) => { const k = id + d; if (!seenDays.has(k)) { if (seenDays.size > 90) seenDays.clear(); seenDays.set(k, readRaw(id, d)); } return seenDays.get(k); };
+/** Full readings (with spectra) come from a background worker; the numbers on the page come from the stored cards. */
+const seenDays = new Map(); let desk, asked = ''; const keepDay = (k, r) => { if (seenDays.size > 90) seenDays.clear(); seenDays.set(k, r); }, quick = (id, d) => fromCard(state(id, d, S.costs).card);
+function reading(id, d) { const k = id + d; if (seenDays.has(k)) return seenDays.get(k); try { desk ??= Object.assign(new Worker(new URL('./reader.js', import.meta.url), { type: 'module' }), { onmessage: e => { const q = e.data; keepDay(q.id + q.d, q.r); asked = ''; if (S.why && S.view === 'machine') { const f = document.activeElement?.id; machine(); if (f === 'whyx') $('#whyx')?.focus(); } }, onerror: () => { desk = 0; if (S.why) machine(); } }); } catch { desk = 0; } if (!desk) { keepDay(k, readRaw(id, d)); return seenDays.get(k); } if (!asked) { asked = k; desk.postMessage({ id, d }); } return null; }
 export const cur = () => S.st = state(S.id, S.day, S.costs);
 const toast = m => { $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 4200); };
 export const when = n => n === 1 ? t('tomorrow') : t('in_days', { n });
 
 /* ---------- machine page ---------- */
 const PART = { bearing: 'pt_front', align: 'pt_coupling', suction: 'pt_pump' };
+let whyWas = null; const C0 = () => state('bearing', 0, S.costs).base || baseline();
 function sideHtml(s) {
   if (S.mode === 'factory' && S.step < 0 && !S.why) return plantHtml();
-  if (S.why) return whyHtml(s, readDay(S.id, S.day), baseline());
-  const c = s.cause, live = s.phase === 'ok' || s.phase === 'done' || s.phase === 'early' ? null : readDay(S.id, S.day), f = s.f;
+  if (S.why) { const r = reading(S.id, S.day); if (r) whyWas = { s, r }; return whyWas && whyWas.s.id === S.id ? whyHtml(r ? s : whyWas.s, whyWas.r, C0()) : `<div class="why"><button class="btn line" id="whyx">${t('back')}</button><h1>${t('wy_title')}</h1></div>`; }
+  const c = s.cause, live = s.phase === 'ok' || s.phase === 'done' || s.phase === 'early' ? null : fromCard(s.card), f = s.f;
   const title = { ok: 't_ok', done: 't_done', early: 't_early' }[s.phase] || 't_' + c, why = { ok: 'w_ok', done: 'w_done', early: 'w_early', fail: 'w_urgent' }[s.phase] || 'w_' + c;
   let ev = [s.card.vel.toFixed(1), t('ev_ok', { x: '2.8' })];
   if (live) ev = c === 'outer' ? [live.ladders.outer.at.f.toFixed(1), t('ev_outer', { x: live.tones.bpfo.toFixed(1) })] : c === 'misalign' ? [live.v2.toFixed(1), t('ev_misalign', { x: s.base.v2.toFixed(1) })] : ['+' + live.hfUp.toFixed(0), t('ev_cavitation')];
@@ -59,12 +62,12 @@ function boards() { if (!tw?.room) return; const live = S.mode === 'factory' && 
 const src3d = () => tw ? { at: tw.centre(SCENARIOS[S.id].part) } : {};
 /** Slow-motion view: today's machine in front, the same machine on day 0 behind it, both enlarged by the printed amount. */
 function shakeNow(s) {
-  const on = S.mode === 'shake' && S.step < 0; $('#mag').hidden = $('#pair').hidden = !on; if (!on) return; const m = motion(readDay(S.id, S.day), baseline()), z = motion(readDay(S.id, 0), baseline()); tw?.setMotion(m, z);
+  const on = S.mode === 'shake' && S.step < 0; $('#mag').hidden = $('#pair').hidden = !on; if (!on) return; const m = motion(fromCard(s.card), C0()), z = motion(quick(S.id, 0), C0()); tw?.setMotion(m, z);
   const mm = v => v.toFixed(3), key = m.kind === 'knock' ? 'mg_knock' : m.kind === 'hiss' ? 'mg_hiss' : m.two > 2 * z.two ? 'mg_two' : 'mg_same', num = x => x.toLocaleString('en-IN');
   $('#mag').innerHTML = `<b>${t(key, { a: mm(m.one), x: (m.two / z.two).toFixed(0), n: Math.max(1, Math.round(m.knock * 1e6)) })}</b><span>${t('mg_scale', { b: num(GAIN.body), s: GAIN.slow })}${m.kind ? t('mg_scale2', { k: num(GAIN.knock(m.knock)) }) : ''}</span>`; $('#pair').innerHTML = `<span>${t('day', { d: Math.floor(S.day) })}</span><span>${t('mg_day0')}</span>`;
 }
 export function why(on) { S.why = on; if (S.view === 'machine' || on) { machine(); $('#side').scrollTop = 0; if (on && innerWidth < 900) $('#story').scrollIntoView({ block: 'start', behavior: 'instant' }); } }
-$('#story').addEventListener('click', e => { if (e.target.closest('#whyb')) { why(true); if (!e.detail) $('#whyx').focus(); } else if (e.target.closest('#whyx')) { why(false); if (!e.detail) $('#whyb').focus(); } });
+$('#story').addEventListener('click', e => { if (e.target.closest('#whyb')) { why(true); if (!e.detail) $('#whyx')?.focus(); } else if (e.target.closest('#whyx')) { why(false); if (!e.detail) $('#whyb')?.focus(); } });
 function lineLamp(l) { tw?.room?.status(l); const e = $('#line'); e.dataset.l = l; e.innerHTML = `<i></i>${t(['ln_ok', 'ln_warn', 'ln_stop'][l])}`; }
 function pumpTags() { const e = $('#pumps'), on = S.mode === 'factory' && S.step < 0; e.hidden = !on; if (!on) return; e.innerHTML = Object.keys(SCENARIOS).map(k => { const p = state(k, S.day, S.costs).phase; return `<button data-p="${k}" class="${p === 'fail' ? 'f' : p === 'wear' || p === 'early' ? 'w' : ''}"><i></i>${t('sc_' + k).split(':')[0]}</button>`; }).join(''); }
 $('#pumps').onclick = e => { const k = e.target.closest('[data-p]')?.dataset.p; if (k) { S.mode = 'xray'; tw.mode('xray'); setScenario(k); } };
@@ -89,7 +92,7 @@ export function touched(part) {
 }
 /** The record of the repair, with the readings and prices from the same engine as the rest of the app. */
 function reportHtml(R, page) {
-  const s = state('bearing', R.day, S.costs), z = state('bearing', FAIL + 1, S.costs), b = s.plan?.best, L = readDay('bearing', R.day).ladders.outer.at.f, T = took, hands = R.log.steps.filter(q => q.by === 'hand').length, row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
+  const s = state('bearing', R.day, S.costs), z = state('bearing', FAIL + 1, S.costs), b = s.plan?.best, L = quick('bearing', R.day).ladders.outer.at.f, T = took, hands = R.log.steps.filter(q => q.by === 'hand').length, row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
   return `<${page ? 'h1' : 'h2'}>${t('rp_title')}</${page ? 'h1' : 'h2'}><p>${t('sc_bearing')}. ${new Date(R.log.ended).toLocaleString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p><table>${row(t('rp_found'), t('rp_found_v', { a: L.toFixed(1) }))}${row(t('rp_level'), t('rp_level_v', { x: Math.max(1, Math.round(10 ** ((s.card.level - z.card.level) / 20))) }))}${b ? row(t('rp_cost'), t('rp_cost_v', { a: inr(b.expected), b: inr(s.plan.broken) })) : ''}${row(t('rp_total'), took(R.log.ended - R.log.began))}${row(t('rp_hands'), t('rp_hands_v', { a: hands, n: STEPS.length }))}${row(t('rp_stops'), R.log.stops)}${row(t('rp_wrong'), R.log.wrong)}</table><table class="st"><thead><tr><th>${t('rp_step')}</th><th>${t('rp_t')}</th><th>${t('rp_by')}</th></tr></thead><tbody>${R.log.steps.map((q, i) => `<tr><td>${i + 1}. ${t('g_' + q.id)}${q.safe ? ` <b class="safe">${t('safe')}</b>` : ''}</td><td>${T(q.ms)}</td><td>${t(q.by === 'hand' ? 'rp_hand' : 'rp_auto')}${q.wrong ? `, ${t('rp_slip', { n: q.wrong })}` : ''}</td></tr>`).join('')}</tbody></table><p class="quiet">${t('rp_note')}</p>${page ? `<p class="sign">${t('rp_sign')}</p>` : ''}`;
 }
 function report() {
@@ -195,10 +198,10 @@ paint(); play(false);
 Promise.all([load('../'), fetch('../data/cwru-result.json').then(r => r.json()), fetch('../data/life-result.json').then(r => r.json())]).then(async ([, b, l]) => {
   bench = b; life = l; ask = assistant($('#ask'), $('#askb'), { S, cur, go, setMode, listen, guide, why, runPlan, when, setDay }); route();
   try {
-    const { Twin } = await import('./twin/twin.js'); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); tw = window.tw = new Twin($('#gl'), { controls: true, base: '../', bg: '#e6ebe7', fov: 30 }); { const [c, a] = seat(); tw.cam.position.set(...c); tw.oc.target.set(...a); } tw.mode(S.mode); tw.v.xray = tw.t.xray; machine(); tw.on.ready = () => { if (tw.soft && !store.get('softseen')) { store.set('softseen', 1); toast(t('soft')); } $('#gl').classList.add('on'); window.ready = true; go2(); }; tw.start();
+    const { Twin } = await import('./twin/twin.js'); await new Promise(r => requestAnimationFrame(() => setTimeout(r))); tw = window.tw = new Twin($('#gl'), { controls: true, base: '../', bg: '#e6ebe7', fov: 30 }); { const [c, a] = seat(); tw.cam.position.set(...c); tw.oc.target.set(...a); } tw.mode(S.mode); tw.v.xray = tw.t.xray; machine(); tw.on.ready = () => { if (tw.soft && !store.get('softseen')) { store.set('softseen', 1); toast(t('soft')); } $('#gl').classList.add('on'); window.ready = true; go2(); const work = prepare(), idle = self.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 6 }), 40)), more = d => { do { if (work.next().done) return; } while (d.timeRemaining() > 3); idle(more); }; idle(more); }; tw.start();
     const REG = { pt_front: /^brgA|housing|^sensor$/, pt_coupling: /coupling|guard/, pt_pump: /casing|impeller|cover|seal|brgB|pumpShaft/, pt_pipe: /pipes|riser/, pt_base: /base/ }, tag = $('#ptag'), T = $('#tag'); let hit = null, last = 0;
     tw.on.tick = tick; tw.on.ear = (p, f, u) => ear(p, f, u); tw.on.frame = () => { if (S.mode === 'shake') tw.pair().forEach((q, i) => { const e = $('#pair').children[i]; if (e) e.style.transform = `translate(${Math.max(8, Math.min(tw.w - e.offsetWidth - 8, q.x - e.offsetWidth / 2))}px,${Math.max(70, q.y - 40)}px)`; }); if (S.mode === 'factory') tw.spots().reduce((pre, q, i) => { const e = $('#pumps').children[i]; if (!e) return pre; const w = e.offsetWidth, x = Math.max(8, Math.min(tw.w - w - 8, q.x - w / 2)); let y = Math.max(74, q.y); if (pre && x < pre.x + pre.w + 6 && Math.abs(y - pre.y) < 50) y = pre.y - 50; { e.style.transform = `translate(${x}px,${y}px)`; e.style.visibility = q.front ? '' : 'hidden'; } return { x, y, w }; }, null); const p = tw.project(SCENARIOS[S.id].part), w = T.offsetWidth; T.style.transform = `translate(${Math.max(8, Math.min(tw.w - w - 8, p.x - w / 2))}px,${Math.min(tw.h - (innerWidth < 900 ? 112 : 122), p.y + 76)}px)`; if (hit) { const q = tw.project(hit); tag.style.transform = `translate(${q.x - tag.offsetWidth / 2}px,${q.y + 26}px)`; } };
-    const el = $('#gl'); el.addEventListener('pointermove', e => { if (e.buttons || performance.now() - last < 70) return; last = performance.now(); const h = tw.pick(e.clientX, e.clientY); hit = h?.part || null; if (hit) { tag.textContent = t(Object.keys(REG).find(k => REG[k].test(hit)) || 'pt_motor'); tw.needs = 3; } tag.classList.toggle('on', !!hit && hit !== SCENARIOS[S.id].part); }); el.addEventListener('pointerleave', () => tag.classList.remove('on'));
+    const el = $('#gl'); el.addEventListener('pointermove', e => { if (e.buttons || performance.now() - last < 110) return; last = performance.now(); const h = tw.pick(e.clientX, e.clientY); hit = h?.part || null; if (hit) { tag.textContent = t(Object.keys(REG).find(k => REG[k].test(hit)) || 'pt_motor'); tw.needs = 3; } tag.classList.toggle('on', !!hit && hit !== SCENARIOS[S.id].part); }); el.addEventListener('pointerleave', () => tag.classList.remove('on'));
     let dn; el.addEventListener('pointerdown', e => dn = [e.clientX, e.clientY]); el.addEventListener('click', e => { if (dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 6 && !tw.busy && S.mode !== 'factory') { const q = tw.pick(e.clientX, e.clientY); if (q) S.step < 0 ? listen() : touched(q.part); } });
   } catch (e) { console.error(e); $('#gl').innerHTML = `<p class="no3d">${t('no3d')}</p>`; }
   if (!store.get('seen') && !location.hash) tour(); if (!tw) { window.ready = true; go2(); }
