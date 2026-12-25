@@ -7,7 +7,7 @@
 ### A pump bearing starts to chip. Nobody can see it or feel it. Swaroop hears it, shows it inside the machine, and says: repair on Sunday, ₹2,700. Wait until it breaks, ₹60,800.
 
 ![Dependencies](https://img.shields.io/badge/server%20packages-0-1f4a35?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-30%20passing-2f7d55?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-32%20passing-2f7d55?style=for-the-badge)
 ![Recorded faults caught](https://img.shields.io/badge/recorded%20faults%20caught-60%20of%2060-c63a0c?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिंदी-e0a11b?style=for-the-badge)
 ![XR](https://img.shields.io/badge/WebXR-AR%20·%20VR-1f4a35?style=for-the-badge)
@@ -29,7 +29,7 @@
 | | |
 |---|---|
 | **What it is** | A digital twin of a motor and pump that you can walk around, see through and take apart. It finds a part that is wearing out, says how many days are left, and picks the cheapest day to fix it. |
-| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): nine scenes, about 80 seconds, on the real controls. No sign-up and nothing to install. |
+| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): nine scenes, about 85 seconds, on the real controls. No sign-up and nothing to install. |
 | **Why it matters** | One worn pump can stop a whole casting line. In the sample factory the same bearing costs **₹2,700** if it is changed on Sunday and **₹60,800** if it breaks on a working day. |
 | **What is new** | It shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
 | **How it knows** | Bearing geometry and signal maths. There is no trained model and no language model, so nothing can invent a number. |
@@ -53,7 +53,7 @@
 4. **Vibration.** Today's machine stands in front of the same machine on day 0, in slow motion. The body moves the same as when healthy. Only the bearing housing jumps, by a few millionths of a millimetre.
 5. **Why it thinks so.** The knock rate stands on the outer ring's mark, and each other cause shows why it lost.
 6. **Factory.** Floor bands and hanging boards show the state of all three pumps.
-7. **[Repair plan](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then do the repair: tap the bolts, drag the guard, casing and impeller off, change the bearing. The casting line stops, and so do its workers.
+7. **[Repair plan](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then start the repair and touch the pump **before** locking the power: Swaroop stops you. Lock it, prove it dead, drain it, then take it apart by hand. The casting line stops, and so do its workers. Open the report at the end.
 8. **[Check a real machine](https://swaroop-nine.vercel.app/app/index.html#check).** Open a real recording of a broken bearing, or your own.
 9. **Ask Swar**, the robot, "why?" or "कितने दिन बचे हैं?"
 
@@ -63,13 +63,14 @@
 |---|---|
 | <img src="docs/real.jpg" alt="The machine page: a mechanic listens to the pump, with days left and repair prices beside it"> **Machine.** The answer, the days left and three prices | <img src="docs/xray.jpg" alt="X-ray view: a glass casing with the worn front bearing marked"> **X-ray.** The worn part, inside a glass casing |
 | <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
-| <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/factory.jpg" alt="The factory from above with three pumps, workers and a casting line"> **Factory.** Three pumps and the line they cool |
+| <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/factory.jpg" alt="The factory from above with three pumps, workers and a casting line"> **Factory.** Three pumps and the line they cool |
 
-<details><summary><b>More pictures: pulled apart, run cheaper, a real recording, the same month twice</b></summary>
+<details><summary><b>More pictures: pulled apart, run cheaper, repair plan, repair report, a real recording, the same month twice</b></summary>
 
 | | |
 |---|---|
 | <img src="docs/apart.jpg" alt="The machine pulled apart along its shaft"> **Pull apart.** Every part along its shaft | <img src="docs/run.jpg" alt="The best pump speed for each hour"> **Run cheaper.** Pump more when power is cheap |
+| <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/report.jpg" alt="Repair report: fault, cost, time and each step"> **Repair report.** Ready when the job is |
 | <img src="docs/check.jpg" alt="A real recording checked, outer ring damaged"> **Check a real machine.** A real broken bearing, named | <img src="docs/month.jpg" alt="The same month with and without Swaroop, 60,800 against 2,700 rupees"> **The same month, twice.** Without and with Swaroop |
 
 </details>
@@ -82,7 +83,9 @@
 | 🔎 **Names** | Outer ring, inner ring, ball, out of line, out of balance, or a starved pump. If nothing is clearly ahead, it names no part |
 | 📅 **Counts** | Days left as a range, from 2,000 possible futures |
 | 💰 **Prices** | The expected cost of repairing on each coming day, with your own output, part and labour prices |
-| 🔧 **Guides** | A seven-step repair you do by hand, or press **Do it for me** |
+| 🔧 **Guides** | A nine-step repair you do by hand, or press **Do it for me**. Steps are read aloud in English or Hindi |
+| 🦺 **Keeps you safe** | Power locked, proven dead, pump drained: until those are done, touching any other part is stopped. Wrong parts are pointed out too |
+| 📄 **Reports** | Time per step, unsafe moves stopped, wrong parts touched, the cost, and the vibration back at normal. Save it or send it on WhatsApp |
 | ⚡ **Saves power** | A 24-hour pump speed plan from pump physics, tank size and power prices |
 | 📱 **Checks yours** | Record on a phone, or open a WAV or CSV file. It is read on your device |
 | 🤖 **Answers** | Swar understands English, Hindi and Hinglish, and answers with the engine's numbers only |
@@ -116,7 +119,7 @@ sequenceDiagram
   S->>S: 86 knocks a second = outer ring of a 6205
   S->>O: front bearing, days left, a price for each day
   O->>S: approve Sunday
-  S->>T: job note and seven-step guided repair
+  S->>T: job note and nine-step guided repair
   T->>M: new bearing
   M->>S: back to its normal level
 ```
@@ -147,7 +150,7 @@ Everything runs in the browser with three.js. The machine, hall, casting line, c
 git clone https://github.com/Aaru-Jain07/Swaroop.git
 cd Swaroop
 python dev_server.py      # http://localhost:8000  (or: npm start)
-npm test                  # 30 checks
+npm test                  # 32 checks
 ```
 
 Needs Node 18 or newer and nothing else. Without Node the site still opens, but the `/api` addresses do not work. After editing `web/js`, run `npm i && npm run build` to repack the scripts.
@@ -193,13 +196,13 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 
 | Path | What it holds |
 |---|---|
-| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `process.js` plans pump speed, `motion.js` measures real movement |
+| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `process.js` plans pump speed, `motion.js` measures real movement, `repair.js` and `joblog.js` run the safe repair and its record |
 | [`web/js/twin/`](web/js/twin) | The 3D: `machine.js`, `room.js` (the hall), `people.js` and `crew.js` (the workers) |
 | [`web/js/`](web/js) | The app, the landing film, the self-playing demo, the evidence panel, Swar, AR and VR |
 | [`web/film/`](web/film), [`web/people/`](web/people) | The landing film's pictures and the workers' bodies |
 | [`server.js`](server.js), [`api/`](api) | The server and API, with no packages |
 | [`bench/`](bench) | The accuracy test on real recordings, and the build script |
-| [`tests/`](tests) | 30 automated tests |
+| [`tests/`](tests) | 32 automated tests |
 
 ## 🙏 Credits
 
