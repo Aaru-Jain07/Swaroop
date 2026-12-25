@@ -7,7 +7,7 @@
 ### A pump bearing starts to chip. Nobody can see it or feel it. Swaroop hears it, shows it inside the machine, and says: repair on Sunday, ₹2,700. Wait until it breaks, ₹60,800.
 
 ![Dependencies](https://img.shields.io/badge/server%20packages-0-1f4a35?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-32%20passing-2f7d55?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-35%20passing-2f7d55?style=for-the-badge)
 ![Recorded faults caught](https://img.shields.io/badge/recorded%20faults%20caught-60%20of%2060-c63a0c?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिंदी-e0a11b?style=for-the-badge)
 ![XR](https://img.shields.io/badge/WebXR-AR%20·%20VR-1f4a35?style=for-the-badge)
@@ -28,10 +28,10 @@
 
 | | |
 |---|---|
-| **What it is** | A digital twin of a motor and pump that you can walk around, see through and take apart. It finds a part that is wearing out, says how many days are left, and picks the cheapest day to fix it. |
-| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): nine scenes, about 85 seconds, on the real controls. No sign-up and nothing to install. |
+| **What it is** | A digital twin of a motor and pump that you can walk around, see through and take apart. It finds a part that is wearing out, says how many days are left, picks the cheapest day to fix it, and plans how all three pumps should run until then. |
+| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): ten scenes, about 95 seconds, on the real controls. No sign-up and nothing to install. |
 | **Why it matters** | One worn pump can stop a whole casting line. In the sample factory the same bearing costs **₹2,700** if it is changed on Sunday and **₹60,800** if it breaks on a working day. |
-| **What is new** | It shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
+| **What is new** | **The prediction changes the plan:** the worn pump gets less work until its repair day · it shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
 | **How it knows** | Bearing geometry and signal maths. There is no trained model and no language model, so nothing can invent a number. |
 | **Runs on** | Laptop and phone browsers. AR on an AR-capable Android phone (Chrome), VR on a Quest headset. |
 | **Honest limits** | The demo machine's 30 days of wear are simulated, and no live sensor is connected yet. [Full list ↓](#-what-is-proven-and-what-is-not) |
@@ -41,8 +41,8 @@
 | The brief asks for | In Swaroop |
 |---|---|
 | **Industrial digital twin** | A motor, pump and factory hall that change with the readings |
-| **Predictive maintenance** | The worn part, a range of days left, and a price for every repair day |
-| **Process optimization** | [Run cheaper](https://swaroop-nine.vercel.app/app/index.html#run): the best pump speed for each hour of the day |
+| **Predictive maintenance** | [Predict](https://swaroop-nine.vercel.app/app/index.html#plan): the worn part, a range of days left, and a price for every repair day |
+| **Process optimization** | [Optimize](https://swaroop-nine.vercel.app/app/index.html#run): all three pumps planned together, every hour, from the power price, water, tank level **and the wear it predicted** |
 | **XR** | The pump at full size in AR, the whole walkable factory in VR |
 
 ## ▶ Judge's 5-minute tour
@@ -52,8 +52,8 @@
 3. **Look inside.** Try **X-ray**, **Pull apart** and **Heat**.
 4. **Vibration.** Today's machine stands in front of the same machine on day 0, in slow motion. The body moves the same as when healthy. Only the bearing housing jumps, by a few millionths of a millimetre.
 5. **Why it thinks so.** The knock rate stands on the outer ring's mark, and each other cause shows why it lost.
-6. **Factory.** Floor bands and hanging boards show the state of all three pumps.
-7. **[Repair plan](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then start the repair and touch the pump **before** locking the power: Swaroop stops you. Lock it, prove it dead, drain it, then take it apart by hand. The casting line stops, and so do its workers. Open the report at the end.
+6. **Factory.** Press **Play the day**. Water moves in the pipes, the tank fills and empties, and the boards show each pump's speed. Pick a **What if?**: with Pump 2 locked on a working day the other two fall short, on a Sunday they are enough.
+7. **[Predict](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then start the repair and touch the pump **before** locking the power: Swaroop stops you. Lock it, prove it dead, drain it, then take it apart by hand. The casting line stops, and so do its workers. Open the report at the end.
 8. **[Check a real machine](https://swaroop-nine.vercel.app/app/index.html#check).** Open a real recording of a broken bearing, or your own.
 9. **Ask Swar**, the robot, "why?" or "कितने दिन बचे हैं?"
 
@@ -63,13 +63,13 @@
 |---|---|
 | <img src="docs/real.jpg" alt="The machine page: a mechanic listens to the pump, with days left and repair prices beside it"> **Machine.** The answer, the days left and three prices | <img src="docs/xray.jpg" alt="X-ray view: a glass casing with the worn front bearing marked"> **X-ray.** The worn part, inside a glass casing |
 | <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
-| <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/factory.jpg" alt="The factory from above with three pumps, workers and a casting line"> **Factory.** Three pumps and the line they cool |
+| <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/plant.jpg" alt="The pump room at 14:00: speeds, tank level and moving water for the best plan"> **Optimize.** The pump room, hour by hour |
 
-<details><summary><b>More pictures: pulled apart, run cheaper, repair plan, repair report, a real recording, the same month twice</b></summary>
+<details><summary><b>More pictures: pulled apart, the full pump plan, repair plan, repair report, a real recording, the same month twice</b></summary>
 
 | | |
 |---|---|
-| <img src="docs/apart.jpg" alt="The machine pulled apart along its shaft"> **Pull apart.** Every part along its shaft | <img src="docs/run.jpg" alt="The best pump speed for each hour"> **Run cheaper.** Pump more when power is cheap |
+| <img src="docs/apart.jpg" alt="The machine pulled apart along its shaft"> **Pull apart.** Every part along its shaft | <img src="docs/run.jpg" alt="Each pump's work for every hour, and what the prediction changed"> **Optimize.** The full plan |
 | <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/report.jpg" alt="Repair report: fault, cost, time and each step"> **Repair report.** Ready when the job is |
 | <img src="docs/check.jpg" alt="A real recording checked, outer ring damaged"> **Check a real machine.** A real broken bearing, named | <img src="docs/month.jpg" alt="The same month with and without Swaroop, 60,800 against 2,700 rupees"> **The same month, twice.** Without and with Swaroop |
 
@@ -86,7 +86,8 @@
 | 🔧 **Guides** | A nine-step repair you do by hand, or press **Do it for me**. Steps are read aloud in English or Hindi |
 | 🦺 **Keeps you safe** | Power locked, proven dead, pump drained: until those are done, touching any other part is stopped. Wrong parts are pointed out too |
 | 📄 **Reports** | Time per step, unsafe moves stopped, wrong parts touched, the cost, and the vibration back at normal. Save it or send it on WhatsApp |
-| ⚡ **Saves power** | A 24-hour pump speed plan from pump physics, tank size and power prices |
+| ⚡ **Optimizes** | A 24-hour plan for three pumps on one shared pipe, solved exactly. It spares the worn pump and still costs less than running flat out |
+| 🧪 **Tries it first** | Five "what if" cases on the twin: a hot day, dearer evening power, a pump locked off on a working day or a Sunday |
 | 📱 **Checks yours** | Record on a phone, or open a WAV or CSV file. It is read on your device |
 | 🤖 **Answers** | Swar understands English, Hindi and Hinglish, and answers with the engine's numbers only |
 | 🥽 **Steps out** | The pump on your floor in AR. In VR, grab parts with the controllers, and the knock gets louder as you lean in |
@@ -103,6 +104,8 @@ flowchart LR
   E --> F[Growth trend<br>2,000 futures]
   F --> G[Days left<br>as a range]
   G --> H[Price of every<br>repair day]
+  G --> O[24-hour plan for<br>all three pumps]
+  O --> T
   H --> I[You approve]
   E --> T[3D twin · AR · VR]
 ```
@@ -130,7 +133,7 @@ sequenceDiagram
 - **The count names the part.** Ball count, ball size, ring size and shaft speed fix how often each part would knock. For a 6205 bearing at 1,440 rpm the outer ring gives 86.0 a second.
 - **Wear grows by a steady percentage.** Swaroop finds the day it began, fits the growth and runs 2,000 futures. The middle 80% becomes the days-left range.
 - **Every day gets a price.** Lost output, part and labour, plus the chance that it breaks first. A Sunday or a power cut costs no output.
-- **Pump speed** is planned with dynamic programming over 24 hours of water demand, tank level and power price.
+- **The pump room** is planned with dynamic programming over 24 hours: up to 343 speed combinations an hour, 60 tank levels, and the shared pipe that makes pumps slow each other down. Each running hour also costs some of a pump's remaining life. That price comes from the days-left forecast, and wear is taken to grow with speed to the 7th power (bearing life falls with load cubed, and load follows speed squared).
 
 </details>
 
@@ -150,7 +153,7 @@ Everything runs in the browser with three.js. The machine, hall, casting line, c
 git clone https://github.com/Aaru-Jain07/Swaroop.git
 cd Swaroop
 python dev_server.py      # http://localhost:8000  (or: npm start)
-npm test                  # 32 checks
+npm test                  # 35 checks
 ```
 
 Needs Node 18 or newer and nothing else. Without Node the site still opens, but the `/api` addresses do not work. After editing `web/js`, run `npm i && npm run build` to repack the scripts.
@@ -168,7 +171,8 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 |---|---|
 | `POST /api/diagnose` | The fault in one reading |
 | `GET /api/machine?id=bearing&day=20` | The demo machine on any day |
-| `GET /api/optimise?water=620&tank=180` | The cheapest 24-hour pump plan |
+| `GET /api/plant?left2=8&water=2200` | The 24-hour plan for all three pumps, with 8 days left on Pump 2 |
+| `GET /api/optimise?water=620&tank=180` | The cheapest plan for a single pump |
 | `GET /api/health` | Whether the server is up |
 
 </details>
@@ -183,6 +187,7 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | With no healthy recording first | 🟡 50 of 60 flagged. 41 of the 42 parts it named with confidence were right. Measured on all four loads |
 | Days-left range | 🟡 Held the truth for 331 of 400 **simulated** machines (83%, target 80%) |
 | Demo machine and factory | 🔵 Simulated wear, read by the real engine. The hall and casting line are an illustration |
+| Pump room plan | 🔵 Calculated from textbook pump laws and sample prices. The longer life for a rested pump is a theory estimate, capped at 2.5 times |
 | Costs and power prices | 🔵 Samples. Replace them with your own |
 | AR and VR | ⚪ Tested in an emulated Quest 3 only. **Not yet tried on a real phone or headset** |
 | Live sensor feeding the twin | ⚪ Not built yet. The API can check one reading at a time |
@@ -196,13 +201,13 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 
 | Path | What it holds |
 |---|---|
-| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `process.js` plans pump speed, `motion.js` measures real movement, `repair.js` and `joblog.js` run the safe repair and its record |
+| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `plant.js` plans the pump room, `process.js` holds the pump physics, `motion.js` measures real movement, `repair.js` and `joblog.js` run the safe repair and its record |
 | [`web/js/twin/`](web/js/twin) | The 3D: `machine.js`, `room.js` (the hall), `people.js` and `crew.js` (the workers) |
 | [`web/js/`](web/js) | The app, the landing film, the self-playing demo, the evidence panel, Swar, AR and VR |
 | [`web/film/`](web/film), [`web/people/`](web/people) | The landing film's pictures and the workers' bodies |
 | [`server.js`](server.js), [`api/`](api) | The server and API, with no packages |
 | [`bench/`](bench) | The accuracy test on real recordings, and the build script |
-| [`tests/`](tests) | 32 automated tests |
+| [`tests/`](tests) | 35 automated tests |
 
 ## 🙏 Credits
 
