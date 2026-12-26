@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Swaroop: hear the machine before it breaks</title>
+<title>Swaroop: know which pump will fail, and when</title>
 <meta name="claude:search" content="Swaroop is an XR digital twin of a motor and pump. Touch a part to hear it, see inside with X-ray, heat and pulled-apart views, find a failing bearing, see how many days are left, price the repair day and run the pump for less. English and Hindi. Predictive maintenance website and app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A living 3D twin of your motor and pump. It finds the wear, says how many days are left and picks the cheapest day to fix it.">
-<meta name="theme-color" content="#eef1ec">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/sg.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="film/d/000.webp" media="(min-width:761px)" fetchpriority="high"><link rel="preload" as="image" href="film/p/000.webp" media="(max-width:760px)" fetchpriority="high">
+<link rel="preload" href="fonts/barlowsc600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="film/d/r0.webp" media="(min-width:761px)" fetchpriority="high"><link rel="preload" as="image" href="film/p/r0.webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="modulepreload" href="dist/landing.js">
 <link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/site.css">
 </head>
@@ -18,14 +18,14 @@
 <nav><a class="hide" href="#home" data-t="nav_home">Home</a><a class="hide" href="#features" data-t="nav_feat">Features</a><a class="hide" href="#how" data-t="nav_how">How it works</a><a class="hide" href="#faq" data-t="nav_faq">FAQ</a><button class="lang" id="lang" data-lang>हिन्दी</button></nav></header>
 <main>
 <section class="story" id="home"><div class="stage">
-  <div id="gl"><picture><source media="(max-width:760px)" srcset="film/p/000.webp"><img src="film/d/000.webp" alt="A factory hall from above: a mechanic listens to a pump, an engineer checks her tablet, red-hot castings roll past two line workers" fetchpriority="high" style="width:100%;height:100%"></picture></div><svg id="leader" aria-hidden="true"><path fill="none" stroke="#16241c" stroke-width="1.6"/><circle r="5" fill="#16241c"/></svg>
+  <div id="gl"><picture><source media="(max-width:760px)" srcset="film/p/r0.webp"><img src="film/d/r0.webp" alt="A factory hall from above: a mechanic listens to a pump, an engineer checks her tablet, red-hot castings roll past two line workers" fetchpriority="high" style="width:100%;height:100%"></picture></div><svg id="leader" aria-hidden="true"><path fill="none" stroke="#16241c" stroke-width="1.6"/><circle r="5" fill="#16241c"/></svg>
   <div class="probe" id="probe" aria-live="polite"><b></b><canvas width="576" height="108"></canvas><span></span></div>
-  <article class="ch on"><p class="tl" data-t="tagline">XR digital twin for predictive maintenance and process optimization</p><h1 data-t="h0">Machines speak before they break.</h1><p data-t="p0">Swaroop is a living copy of your pump room. It predicts which pump will fail, picks the cheapest day to fix it, and plans how to run all three for less.</p><div class="row"><a class="btn" href="app/index.html" data-t="open">Open the live machine</a><a class="btn line" href="app/index.html#demo" data-t="dm_btn">Watch the demo</a></div></article>
-  <article class="ch"><h2 data-t="hl">Hear what a good mechanic hears.</h2><p data-t="pl"></p></article>
-  <article class="ch"><h2 data-t="h1">The casing turns to glass.</h2><p id="p1"></p></article>
-  <article class="ch"><h2 data-t="h2">The repair manual opens itself.</h2><p data-t="p2"></p></article>
+  <article class="ch on"><p class="tl" data-t="tagline">XR digital twin for predictive maintenance and process optimization</p><h1 data-t="h0">Know which pump will fail, and when.</h1><p data-t="p0">Swaroop is a living copy of your pump room. It predicts which pump will fail, picks the cheapest day to fix it, and plans how to run all three for less.</p><div class="row"><a class="btn" href="app/index.html" data-t="open">Open the live machine</a><a class="btn line" href="app/index.html#demo" data-t="dm_btn">Watch the demo</a></div></article>
+  <article class="ch"><h2 data-t="hl">Listen for the worn bearing.</h2><p data-t="pl"></p></article>
+  <article class="ch"><h2 data-t="h1">See the worn part inside.</h2><p id="p1"></p></article>
+  <article class="ch"><h2 data-t="h2">Practise the repair, step by step.</h2><p data-t="p2"></p></article>
   <article class="ch"><h2 data-t="h3">Fix it on the cheapest day.</h2><p data-t="p3"></p></article>
-  <article class="ch"><h2 data-t="h4">Stand next to it.</h2><p data-t="p4"></p><div class="row"><a class="btn" href="app/index.html#ar" data-t="room">Place it in your room</a></div></article>
+  <article class="ch"><h2 data-t="h4">See it full size in your room.</h2><p data-t="p4"></p><div class="row"><a class="btn" href="app/index.html#ar" data-t="room">Place it in your room</a></div></article>
   <div class="cal" id="cal"><strong data-t="pl_chart"></strong><ol></ol></div>
   <div class="hint" id="hint"><button id="hush" data-t="stop" hidden>Stop sound</button><span data-t="tap_hear">Tap a part to hear it</span></div>
   <div class="dots" id="dots" aria-hidden="true"></div>

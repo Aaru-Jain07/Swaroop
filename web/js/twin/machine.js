@@ -81,6 +81,30 @@ vec3 tx(sampler2D t,float k,float o){return textureGrad(t,gU*k+o,gX*k,gY*k).rgb;
   m.customProgramCacheKey = () => 'worn'; return m;
 }
 
+/** Surfaces photographed from real floors, walls and painted steel (Poly Haven, CC0). Colour holds how light or dark a spot is, so any paint can use it. */
+const flat = c => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }, G0 = flat([188, 188, 188, 255]), N0 = flat([128, 128, 190, 255]); G0.colorSpace = THREE.SRGBColorSpace; G0.needsUpdate = true;
+const L0 = G0, shots = new Map(), waiting = []; export const photosReady = () => Promise.all(waiting);
+const shot = (name, base) => { if (shots.has(name)) return shots.get(name); const u = { c: { value: G0 }, n: { value: N0 } }; shots.set(name, u); if (typeof document !== 'undefined') for (const [k, f] of [['c', name], ['n', name + '_n']]) waiting.push(new Promise(ok => new THREE.TextureLoader().load(`${base}tex/${f}.webp`, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (k === 'c') t.colorSpace = THREE.SRGBColorSpace; u[k].value = t; ok(); }, undefined, ok))); return u; };
+export function photo(m, name, scale, { n = 1, k = 1, rough = 1, dust = 0, big = 0, base = '', light = '' } = {}) {
+  const lm = { value: L0 }; if (light) waiting.push(new Promise(ok => new THREE.TextureLoader().load(`${base}tex/light_${light}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; lm.value = t; ok(); }, undefined, ok)));
+  const u = shot(name, base), A = { value: new THREE.Vector4(scale, n, k, rough) }, B = { value: new THREE.Vector4(dust, big, 0, 0) };
+  m.onBeforeCompile = sh => { sh.uniforms.phC = u.c; sh.uniforms.phN = u.n; sh.uniforms.phA = A; sh.uniforms.phB = B; sh.uniforms.phL = lm;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp,vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position;vOn=normal;\n#ifdef USE_INSTANCING\nvOp=(instanceMatrix*vec4(position,1.)).xyz;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vOp,vOn;uniform sampler2D phC,phN;uniform vec4 phA,phB;uniform mat3 normalMatrix;vec3 phT,phU,phR;float phD=0.;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{vec3 a=abs(vOn),x=dFdx(vOp),y=dFdy(vOp);vec2 q,qx,qy;if(a.x>a.y&&a.x>a.z){q=vOp.zy;qx=x.zy;qy=y.zy;phT=vec3(0,0,1);phU=vec3(0,1,0);}else if(a.y>a.z){q=vOp.xz;qx=x.xz;qy=y.xz;phT=vec3(1,0,0);phU=vec3(0,0,1);}else{q=vOp.xy;qx=x.xy;qy=y.xy;phT=vec3(1,0,0);phU=vec3(0,1,0);}
+float s=phA.x;vec3 c=textureGrad(phC,q*s,qx*s,qy*s).rgb*2.;phR=textureGrad(phN,q*s,qx*s,qy*s).rgb;
+if(phB.y>0.){float b=s*.271;vec3 l=textureGrad(phC,q.yx*b+.37,qx.yx*b,qy.yx*b).rgb*2.;c*=mix(vec3(1.),l,phB.y);}
+diffuseColor.rgb*=mix(vec3(1.),c,phA.z);
+phD=phB.x*smoothstep(.55,.98,normalize(vOn).y)*clamp(.35+.8*(c.r-.6),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.275,.235),phD*.6);}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(clamp(roughness*mix(1.,phR.b*1.6,phA.w),.05,1.),.92,phD);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-phD;')
+      .replace('#include <normal_fragment_maps>', '{vec2 t=(phR.xy*2.-1.)*phA.y;normal=normalize(normal+normalMatrix*(phT*t.x+phU*t.y));}');
+    if (light) sh.fragmentShader = sh.fragmentShader.replace('uniform vec4 phA,phB;', 'uniform vec4 phA,phB;uniform sampler2D phL;').replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n{vec3 l=texture2D(phL,vMapUv).rgb*2.;irradiance*=l;radiance*=mix(vec3(1.),l,.7);}'); };
+  m.customProgramCacheKey = () => 'photo' + (light ? 'l' : ''); return m;
+}
+
 export function buildMachine({ paint = '#5f7a5c', pumpPaint = '#5f7a5c' } = {}) {
   const cast = noiseMaps('cast'), pnt = noiseMaps('paint', 512, 11), br = noiseMaps('brushed', 512, 5);
   const M = (o, maps, sc, n, w) => triplanar(new THREE.MeshStandardMaterial({ ...o, roughnessMap: maps.rough, normalMap: maps.normal, normalScale: new THREE.Vector2(n, n) }), sc, w);
@@ -201,7 +225,7 @@ export function buildMachine({ paint = '#5f7a5c', pumpPaint = '#5f7a5c' } = {}) 
   /* small real things: plates, stickers, welds, a gauge that works, a sight glass, an isolator */
   const card = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const decal = (id, on, tex, w, h, p, r, o = {}) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, ...o })); q.position.set(...p); q.rotation.set(...r); q.userData = { decal: 1, part: on }; parts[on].group.add(q); return q; };
-  const F = (g, s, w = 600) => { g.font = `${w} ${s}px "Space Grotesk", Mukta, sans-serif`; };
+  const F = (g, s, w = 600) => { g.font = `${w} ${s}px Barlow, Mukta, sans-serif`; };
   const plate = card(512, 300, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#c9ccca'); k.addColorStop(.5, '#e4e6e4'); k.addColorStop(1, '#aeb2b0'); g.fillStyle = k; g.fillRect(0, 0, w, h); g.fillStyle = '#1b2420'; F(g, 40, 700); g.fillText('3-PHASE MOTOR', 26, 56); F(g, 27); [['kW 7.5', 'rpm 1440'], ['V 415', 'A 14.6'], ['Hz 50', 'IP 55'], ['DE 6308', 'NDE 6206']].forEach((r, i) => { g.fillText(r[0], 26, 108 + i * 48); g.fillText(r[1], 270, 108 + i * 48); g.fillRect(20, 118 + i * 48, w - 40, 2); }); for (const [x, y] of [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]]) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } });
   decal('plate', 'tbox', plate, .085, .046, [-.31, .164, .0556], [0, 0, 0], { metalness: .55, roughness: .38 }); parts.tbox.group.children.at(-1).position.set(-.262, .164, .0562); parts.tbox.group.children.at(-1).scale.setScalar(.62);
   const warn = card(256, 232, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffc61a'; g.strokeStyle = '#14100a'; g.lineWidth = 14; g.lineJoin = 'round'; g.beginPath(); g.moveTo(w / 2, 14); g.lineTo(w - 14, h - 16); g.lineTo(14, h - 16); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#14100a'; g.beginPath(); g.moveTo(140, 66); g.lineTo(100, 136); g.lineTo(126, 136); g.lineTo(112, 194); g.lineTo(160, 116); g.lineTo(132, 116); g.closePath(); g.fill(); });

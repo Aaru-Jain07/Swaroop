@@ -1,4 +1,5 @@
 - three.js r188, MIT (web/vendor)
-- Space Grotesk, IBM Plex Mono, Mukta: SIL Open Font License 1.1
+- Barlow (Jeremy Tribby), IBM Plex Mono, Mukta: SIL Open Font License 1.1
 - web/data/real-*.wav: three 4-second excerpts, Case Western Reserve University Bearing Data Center (6205-2RS, 2 hp load, 0.007 inch faults, 12 kHz; healthy excerpt resampled). Credit CWRU. No explicit licence is stated on the mirror used, so check the terms before commercial use.
-- web/people/*.bin: bodies made from the MakeHuman base mesh, skeleton and skin weights, CC0 1.0 (makehumancommunity.org). Clothing, helmets, textures and movement are our own.
+- web/people/*: bodies, skin photos, shirt, trousers, boots, hair and eyes from the MakeHuman system assets, CC0 1.0 (makehumancommunity.org), fitted and tinted by us. Vests, helmets and movement are our own.
+- web/tex/floor, plaster, steel: "Brushed Concrete", "Painted Plaster Wall" and "Green Metal Rust" from Poly Haven, CC0 1.0. web/tex/light_*: our own light, baked in Blender.

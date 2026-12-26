@@ -7,13 +7,15 @@ import { Film } from './film.js';
 import { HOTS } from './hots.js';
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = () => innerWidth <= 760;
+/* on wide screens the sound card and the price list sit inside the text panel, so nothing covers anything */
+const seat = () => { const w = !phone(), c = $$('.ch'), s = $('.stage'); for (const [q, i] of [['#probe', 1], ['#hint', 1], ['#cal', 4]]) { const e = $(q), to = w ? c[i] : s; if (e.parentElement !== to) to.append(e); } }; seat(); addEventListener('resize', seat);
 /* ---- words and figures ---- */
 const wave = { knock: x => Math.exp(-(x % 30) / 5) * Math.cos((x % 30) * 1.3) };
 const icons = [
-  () => { let d = ''; for (let x = 0; x <= 240; x++) d += (x ? 'L' : 'M') + x + ' ' + (42 - 32 * wave.knock(x)).toFixed(1); return `<path d="${d}" fill="none" stroke="#16241c" stroke-width="2.4"/>`; },
-  () => [1, 2, 3, 4].map(i => `<rect x="${i * 54 - 22}" y="${6 + i * 11}" width="7" height="${74 - i * 11}" fill="#16241c"/><path d="M${i * 54 - 18.5} 0V84" stroke="#16241c" stroke-dasharray="3 5"/>`).join(''),
-  () => '<path d="M0 74C70 72 104 62 132 40L240 2V50L132 46Z" fill="#16241c" opacity=".22"/><path d="M0 74C70 72 104 62 132 42L240 24" fill="none" stroke="#16241c" stroke-width="3"/><path d="M0 14H240" stroke="#16241c" stroke-width="2" stroke-dasharray="6 6"/>',
-  () => [62, 58, 18, 50, 60, 72, 80].map((h, i) => `<rect x="${i * 34 + 2}" y="${84 - h}" width="26" height="${h}" rx="3" fill="#16241c" opacity="${i === 2 ? 1 : .28}"/>`).join('')];
+  () => { let d = ''; for (let x = 0; x <= 240; x++) d += (x ? 'L' : 'M') + x + ' ' + (42 - 32 * wave.knock(x)).toFixed(1); return `<path d="${d}" fill="none" stroke="#fff" stroke-width="2.4"/>`; },
+  () => [1, 2, 3, 4].map(i => `<rect x="${i * 54 - 22}" y="${6 + i * 11}" width="7" height="${74 - i * 11}" fill="#fff"/><path d="M${i * 54 - 18.5} 0V84" stroke="#fff" stroke-dasharray="3 5"/>`).join(''),
+  () => '<path d="M0 74C70 72 104 62 132 40L240 2V50L132 46Z" fill="#fff" opacity=".22"/><path d="M0 74C70 72 104 62 132 42L240 24" fill="none" stroke="#fff" stroke-width="3"/><path d="M0 14H240" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>',
+  () => [62, 58, 18, 50, 60, 72, 80].map((h, i) => `<rect x="${i * 34 + 2}" y="${84 - h}" width="26" height="${h}" rx="3" fill="${i === 2 ? '#f7bd12' : '#fff'}" opacity="${i === 2 ? 1 : .4}"/>`).join('')];
 let bench, st, ONSET = 9;
 async function words() {
   paint(); $('#p1').textContent = t('p1', { d: 20 });
@@ -47,11 +49,11 @@ let cur = null, held = false, wave1 = 0; const probe = $('#probe'), cv = probe.q
 function quiet() { held = false; cur = null; probe.classList.remove('on'); lead.style.opacity = 0; hush(); $('#hush').hidden = true; }
 $('#hush').onclick = () => { quiet(); show('front'); };
 /** Picture coordinates (0..1) to the screen, the way the film is cropped to fill it. */
-const spot = r => { const p = HOT[r], W = $('#gl').clientWidth, H = $('#gl').clientHeight, s = Math.max(W / film.iw, H / film.ih); return { x: (W - film.iw * s) / 2 + p[0] * film.iw * s, y: (H - film.ih * s) / 2 + p[1] * film.ih * s, k: film.ih * s }; };
+const spot = r => { const p = HOT[r], W = $('#gl').clientWidth, H = $('#gl').clientHeight, s = Math.max(W / film.iw, H / film.ih); return { x: (W - film.iw * s) / 2 + p[0] * film.iw * s, y: (H - film.ih * s) * film.top + p[1] * film.ih * s, k: film.ih * s }; };
 const HOT = phone() ? HOTS.p : HOTS.d;
 function show(r) { if (r === cur) return; cur = r; if (!r) return quiet(); probe.querySelector('b').textContent = t('pt_' + r); probe.querySelector('span').textContent = t('s_' + r) + ' ' + t('sim') + '.'; probe.classList.toggle('bad', r === 'front'); probe.classList.add('on'); lead.style.opacity = 1; place(); if (!wave1) { wave1 = 1; requestAnimationFrame(trace); } }
-function place() { if (!cur) return; const a = spot(cur), W = $('#gl').clientWidth, w = probe.offsetWidth, h = probe.offsetHeight, X = phone() ? 14 : Math.min(56, Math.max(18, W * .04)), Y = phone() ? 112 : $('#gl').clientHeight - h - 78; probe.style.transform = `translate(${X}px,${Y}px)`; const sx = phone() ? Math.min(X + w - 20, Math.max(X + 20, a.x)) : X + w, sy = phone() ? Y + h : Y + h / 2, col = cur === 'front' ? '#d63c0f' : '#16241c', [l, c] = lead.children; l.setAttribute('d', `M${sx} ${sy}L${a.x} ${a.y}`); l.setAttribute('stroke', col); c.setAttribute('cx', a.x); c.setAttribute('cy', a.y); c.setAttribute('fill', col); }
-let tick = 0; function trace(now) { if (!cur || ch !== 1 || document.hidden) { wave1 = 0; return; } requestAnimationFrame(trace); if (now - tick < 32) return; tick = now; const s = signal(cur), n = 1100, o = still ? 0 : Math.floor(now * 1.6) % (s.length - n); g.clearRect(0, 0, 576, 108); g.beginPath(); for (let i = 0; i < 576; i += 2) g.lineTo(i, 54 - Math.max(-52, Math.min(52, s[o + Math.floor(i / 576 * n)] * 62))); g.strokeStyle = cur === 'front' ? '#d63c0f' : '#16241c'; g.lineWidth = 2.4; g.stroke(); }
+function place() { if (!cur) return; const a = spot(cur), b = $('#gl').getBoundingClientRect(); if (phone()) probe.style.transform = 'translate(14px,112px)'; else probe.style.transform = ''; const r = (phone() ? probe : chs[1]).getBoundingClientRect(), k = probe.getBoundingClientRect(), sx = phone() ? Math.min(r.right - b.left - 20, Math.max(r.left - b.left + 20, a.x)) : r.right - b.left, sy = phone() ? r.bottom - b.top : k.top - b.top + k.height / 2, col = cur === 'front' ? '#d63c0f' : '#1b2422', [l, c] = lead.children; l.setAttribute('d', `M${sx} ${sy}L${a.x} ${a.y}`); l.setAttribute('stroke', col); c.setAttribute('cx', a.x); c.setAttribute('cy', a.y); c.setAttribute('fill', col); }
+let tick = 0; function trace(now) { if (!cur || ch !== 1 || document.hidden) { wave1 = 0; return; } requestAnimationFrame(trace); if (now - tick < 32) return; tick = now; const s = signal(cur), n = 1100, o = still ? 0 : Math.floor(now * 1.6) % (s.length - n); g.clearRect(0, 0, 576, 108); g.beginPath(); for (let i = 0; i < 576; i += 2) g.lineTo(i, 54 - Math.max(-52, Math.min(52, s[o + Math.floor(i / 576 * n)] * 62))); g.strokeStyle = cur === 'front' ? '#d63c0f' : '#1b2422'; g.lineWidth = 2.4; g.stroke(); }
 const gl = $('#gl'), hit = e => { if (ch !== 1) return null; const b = gl.getBoundingClientRect(); let r = null, m = .17; for (const k in HOT) { const a = spot(k), d = Math.hypot(e.clientX - b.left - a.x, (e.clientY - b.top - a.y) * 1.1) / a.k / (HOT[k][2] || 1); if (d < m) { m = d; r = k; } } return r; };
 gl.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || held) return; const r = hit(e); gl.style.cursor = r ? 'pointer' : ''; if (r) show(r); });
 gl.addEventListener('click', e => { const r = hit(e); if (!r) return; show(r); held = true; $('#hush').hidden = false; hear(signal(r), FS).catch(() => {}); });

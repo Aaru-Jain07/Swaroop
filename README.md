@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://swaroop-nine.vercel.app"><img src="docs/hero.svg" alt="Swaroop: Machines speak before they break. A mechanic listens to a pump in a factory hall." width="100%"></a>
+<a href="https://swaroop-nine.vercel.app"><img src="docs/hero.svg" alt="Swaroop: Know which pump will fail, and when. A mechanic listens to a pump in a factory hall." width="100%"></a>
 
 **Live:** https://swaroop-nine.vercel.app · **Code:** https://github.com/Aaru-Jain07/Swaroop
 
@@ -65,12 +65,12 @@
 | <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
 | <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/plant.jpg" alt="The pump room at 14:00: speeds, tank level and moving water for the best plan"> **Optimize.** The pump room, hour by hour |
 
-<details><summary><b>More pictures: pulled apart, the full pump plan, repair plan, repair report, a real recording, the same month twice</b></summary>
+<details><summary><b>More pictures: pulled apart, the full pump plan, repair plan, the bearing change, a real recording, what one bearing costs</b></summary>
 
 | | |
 |---|---|
 | <img src="docs/apart.jpg" alt="The machine pulled apart along its shaft"> **Pull apart.** Every part along its shaft | <img src="docs/run.jpg" alt="Each pump's work for every hour, and what the prediction changed"> **Optimize.** The full plan |
-| <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/report.jpg" alt="Repair report: fault, cost, time and each step"> **Repair report.** Ready when the job is |
+| <img src="docs/plan.jpg" alt="Repair plan: a price in rupees for each coming day"> **Repair plan.** A price for every coming day | <img src="docs/bearing.jpg" alt="Guided repair, step 8: the worn bearing glows on the shaft, with the tool to use"> **Change the bearing.** Step 8 of 9, by hand |
 | <img src="docs/check.jpg" alt="A real recording checked, outer ring damaged"> **Check a real machine.** A real broken bearing, named | <img src="docs/month.jpg" alt="The same month with and without Swaroop, 60,800 against 2,700 rupees"> **The same month, twice.** Without and with Swaroop |
 
 </details>
@@ -141,7 +141,7 @@ The same engine in `web/js/engine` runs in the browser, on the server and in the
 
 ## 🎬 The factory
 
-Everything runs in the browser with three.js. The machine, hall, casting line, clothes, tools and every movement are made in code. The workers' bodies start from MakeHuman's free data.
+Everything runs in the browser with three.js. The machine, hall, casting line, vests, tools and every movement are made in code. The workers' bodies, skin, shirts, trousers and boots are MakeHuman's free CC0 set, and the concrete, plaster and painted steel are photographs from Poly Haven (CC0). Light bouncing around the hall is baked in Blender, so it costs nothing while you look around.
 
 - **The landing page is a film shot from the live twin.** It uses 241 pictures on laptops and 131 on phones and mixes neighbours while you scroll, so the page opens quickly and glides on weak graphics chips.
 - **The app is live 3D.** It lowers its own quality when a device is slow, and shows a picture first while the 3D loads.
@@ -211,7 +211,7 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 
 ## 🙏 Credits
 
-three.js (MIT) · Space Grotesk, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman base bodies (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
+three.js (MIT) · Barlow, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman bodies and clothes (CC0) · Poly Haven surfaces (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
 
 <div align="center">
 
