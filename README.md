@@ -7,7 +7,7 @@
 ### A pump bearing starts to chip. Nobody can see it or feel it. Swaroop hears it, shows it inside the machine, and says: repair on Sunday, ₹2,700. Wait until it breaks, ₹60,800.
 
 ![Dependencies](https://img.shields.io/badge/server%20packages-0-1f4a35?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-35%20passing-2f7d55?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-43%20passing-2f7d55?style=for-the-badge)
 ![Recorded faults caught](https://img.shields.io/badge/recorded%20faults%20caught-60%20of%2060-c63a0c?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिंदी-e0a11b?style=for-the-badge)
 ![XR](https://img.shields.io/badge/WebXR-AR%20·%20VR-1f4a35?style=for-the-badge)
@@ -29,18 +29,19 @@
 | | |
 |---|---|
 | **What it is** | A digital twin of a motor and pump that you can walk around, see through and take apart. It finds a part that is wearing out, says how many days are left, picks the cheapest day to fix it, and plans how all three pumps should run until then. |
-| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): ten scenes, about 95 seconds, on the real controls. No sign-up and nothing to install. |
+| **Try it** | [Press play](https://swaroop-nine.vercel.app/app/index.html#demo): ten scenes, about 95 seconds, on the real controls. Or take the [guided tour](https://swaroop-nine.vercel.app/app/index.html#tour), eight short steps. No sign-up and nothing to install. |
+| **Connect a real machine** | [Go live](https://swaroop-nine.vercel.app/app/index.html#live): scan the code with a phone and hold it near a fan or motor. The twin learns its normal sound, stops when it stops, and warns when the sound changes. |
 | **Why it matters** | One worn pump can stop a whole casting line. In the sample factory the same bearing costs **₹2,700** if it is changed on Sunday and **₹60,800** if it breaks on a working day. |
 | **What is new** | **The prediction changes the plan:** the worn pump gets less work until its repair day · it shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
 | **How it knows** | Bearing geometry and signal maths. There is no trained model and no language model, so nothing can invent a number. |
 | **Runs on** | Laptop and phone browsers. AR on an AR-capable Android phone (Chrome), VR on a Quest headset. |
-| **Honest limits** | The demo machine's 30 days of wear are simulated, and no live sensor is connected yet. [Full list ↓](#-what-is-proven-and-what-is-not) |
+| **Honest limits** | The demo machine's 30 days of wear are simulated. The live phone link has been tested between two browsers with a motor sound, not yet with a real phone beside a real machine. [Full list ↓](#-what-is-proven-and-what-is-not) |
 
 ### How it answers the problem statement
 
 | The brief asks for | In Swaroop |
 |---|---|
-| **Industrial digital twin** | A motor, pump and factory hall that change with the readings |
+| **Industrial digital twin** | A motor, pump and factory hall that change with the readings, from the demo machine or [live from a real one](https://swaroop-nine.vercel.app/app/index.html#live) |
 | **Predictive maintenance** | [Predict](https://swaroop-nine.vercel.app/app/index.html#plan): the worn part, a range of days left, and a price for every repair day |
 | **Process optimization** | [Optimize](https://swaroop-nine.vercel.app/app/index.html#run): all three pumps planned together, every hour, from the power price, water, tank level **and the wear it predicted** |
 | **XR** | The pump at full size in AR, the whole walkable factory in VR |
@@ -55,7 +56,8 @@
 6. **Factory.** Press **Play the day**. Water moves in the pipes, the tank fills and empties, and the boards show each pump's speed. Pick a **What if?**: with Pump 2 locked on a working day the other two fall short, on a Sunday they are enough.
 7. **[Predict](https://swaroop-nine.vercel.app/app/index.html#plan).** Change your costs and the best day moves. Then start the repair and touch the pump **before** locking the power: Swaroop stops you. Lock it, prove it dead, drain it, then take it apart by hand. The casting line stops, and so do its workers. Open the report at the end.
 8. **[Check a real machine](https://swaroop-nine.vercel.app/app/index.html#check).** Open a real recording of a broken bearing, or your own.
-9. **Ask Swar**, the robot, "why?" or "कितने दिन बचे हैं?"
+9. **[Go live](https://swaroop-nine.vercel.app/app/index.html#live).** Scan the code with a phone, or use the laptop's own microphone, next to a running fan. After about 15 seconds switch the fan off: the twin stops too.
+10. **Ask Swar**, the robot, "why?" or "कितने दिन बचे हैं?"
 
 ## 📸 Inside
 
@@ -64,6 +66,7 @@
 | <img src="docs/real.jpg" alt="The machine page: a mechanic listens to the pump, with days left and repair prices beside it"> **Machine.** The answer, the days left and three prices | <img src="docs/xray.jpg" alt="X-ray view: a glass casing with the worn front bearing marked"> **X-ray.** The worn part, inside a glass casing |
 | <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
 | <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/plant.jpg" alt="The pump room at 14:00: speeds, tank level and moving water for the best plan"> **Optimize.** The pump room, hour by hour |
+| <img src="docs/live.jpg" alt="Live: the twin follows a running machine through a phone, with its change from normal"> **Live.** The twin follows a machine a phone is listening to | <img src="docs/tour.jpg" alt="Guided tour, step 4: the answer panel is lit and explained"> **Guided tour.** Eight steps over the real controls |
 
 <details><summary><b>More pictures: pulled apart, the full pump plan, repair plan, the bearing change, a real recording, what one bearing costs</b></summary>
 
@@ -88,6 +91,9 @@
 | 📄 **Reports** | Time per step, unsafe moves stopped, wrong parts touched, the cost, and the vibration back at normal. Save it or send it on WhatsApp |
 | ⚡ **Optimizes** | A 24-hour plan for three pumps on one shared pipe, solved exactly. It spares the worn pump and still costs less than running flat out |
 | 🧪 **Tries it first** | Five "what if" cases on the twin: a hot day, dearer evening power, a pump locked off on a working day or a Sunday |
+| 📡 **Goes live** | A phone, a sensor or this device's microphone moves the twin. It learns normal in about 15 seconds, then reports a change, a stop, or a bearing part when the pattern is clear |
+| 🗂️ **Remembers** | Each machine's normal and its readings are saved in your browser. Listen again next week, compare, or download a CSV |
+| 🧭 **Shows you round** | A guided tour on the first visit, and any time from the bar |
 | 📱 **Checks yours** | Record on a phone, or open a WAV or CSV file. It is read on your device |
 | 🤖 **Answers** | Swar understands English, Hindi and Hinglish, and answers with the engine's numbers only |
 | 🥽 **Steps out** | The pump on your floor in AR. In VR, grab parts with the controllers, and the knock gets louder as you lean in |
@@ -96,7 +102,8 @@
 
 ```mermaid
 flowchart LR
-  A[Sensor reading, WAV<br>or phone recording] --> B[Envelope analysis<br>in 6 bands]
+  P[Phone, sensor<br>or microphone, live] --> B
+  A[WAV, CSV or<br>phone recording] --> B[Envelope analysis<br>in 6 bands]
   B --> C[Match against<br>bearing geometry]
   C --> D{Clear answer?}
   D -->|yes| E[Named fault<br>with evidence]
@@ -137,6 +144,17 @@ sequenceDiagram
 
 </details>
 
+<details><summary><b>How the live link works</b></summary>
+
+- The laptop makes a random code and shows it as a QR code. The phone opens a small page, listens for four seconds at a time and runs the engine **on the phone**.
+- Only a summary leaves it, under 1 KB: loudness, eight frequency bands, the three bearing scores and a small spectrum. The sound itself is never sent.
+- The two devices find each other through [ntfy.sh](https://ntfy.sh), a free public relay, then connect directly (WebRTC). If a network blocks that, readings go through the relay, about one every 20 seconds.
+- Every relay message is encrypted (AES-GCM). The key is in the QR code only, so the relay cannot read it.
+- Normal is the middle of the first four steady readings. A change needs three of the last five readings, so one slammed door does nothing.
+- From a microphone, only the three bearing patterns may name a part. A vibration sensor may name all six faults.
+
+</details>
+
 The same engine in `web/js/engine` runs in the browser, on the server and in the tests.
 
 ## 🎬 The factory
@@ -153,7 +171,7 @@ Everything runs in the browser with three.js. The machine, hall, casting line, v
 git clone https://github.com/Aaru-Jain07/Swaroop.git
 cd Swaroop
 python dev_server.py      # http://localhost:8000  (or: npm start)
-npm test                  # 35 checks
+npm test                  # 43 checks
 ```
 
 Needs Node 18 or newer and nothing else. Without Node the site still opens, but the `/api` addresses do not work. After editing `web/js`, run `npm i && npm run build` to repack the scripts.
@@ -170,6 +188,7 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | Address | Gives |
 |---|---|
 | `POST /api/diagnose` | The fault in one reading |
+| `POST /api/live` | Same data plus `"link"` from the **Connect a real machine** window: the twin on that screen moves |
 | `GET /api/machine?id=bearing&day=20` | The demo machine on any day |
 | `GET /api/plant?left2=8&water=2200` | The 24-hour plan for all three pumps, with 8 days left on Pump 2 |
 | `GET /api/optimise?water=620&tank=180` | The cheapest plan for a single pump |
@@ -190,28 +209,30 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | Pump room plan | 🔵 Calculated from textbook pump laws and sample prices. The longer life for a rested pump is a theory estimate, capped at 2.5 times |
 | Costs and power prices | 🔵 Samples. Replace them with your own |
 | AR and VR | ⚪ Tested in an emulated Quest 3 only. **Not yet tried on a real phone or headset** |
-| Live sensor feeding the twin | ⚪ Not built yet. The API can check one reading at a time |
-| Phone microphone accuracy | ⚪ Not proven. Needs a field trial |
+| Live link: phone or microphone to twin | 🟡 Built. Tested between two browsers with a motor sound: it learned normal, connected directly, and stopped the twin when the sound stopped. **Not yet tried with a real phone beside a real machine** |
+| Live vibration sensor | ⚪ The address for it is built and tested with simulated readings. No sensor has been wired up yet |
+| Naming a part through a phone microphone | ⚪ Not proven. Needs a field trial |
+| Days left for your own machine | ⚪ Not built. It needs weeks of saved readings and a known failure limit |
 
 **About the test data:** the recordings come from the [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter). Loads of 0 and 1 hp were used while tuning, and 2 and 3 hp were held out. The same test bearings appear at every load, so this is not a test on unseen machines. Run it again with `node bench/cwru.mjs <folder>`.
 
-**Next:** a vibration sensor on a real motor that moves the twin live, then trials on a real phone and headset.
+**Next:** a vibration sensor on a real motor, then trials on a real phone and headset.
 
 ## 📁 What is in the repo
 
 | Path | What it holds |
 |---|---|
-| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `plant.js` plans the pump room, `process.js` holds the pump physics, `motion.js` measures real movement, `repair.js` and `joblog.js` run the safe repair and its record |
+| [`web/js/engine/`](web/js/engine) | The thinking: `diagnose.js` names the fault, `life.js` counts the days, `plan.js` prices them, `plant.js` plans the pump room, `process.js` holds the pump physics, `motion.js` measures real movement, `repair.js` and `joblog.js` run the safe repair and its record, `live.js` learns a real machine's normal sound |
 | [`web/js/twin/`](web/js/twin) | The 3D: `machine.js`, `room.js` (the hall), `people.js` and `crew.js` (the workers) |
-| [`web/js/`](web/js) | The app, the landing film, the self-playing demo, the evidence panel, Swar, AR and VR |
+| [`web/js/`](web/js) | The app, the landing film, the self-playing demo, the guided tour, the live link (`live.js`, `link.js`, `phone.js`), saved machines, the evidence panel, Swar, AR and VR |
 | [`web/film/`](web/film), [`web/people/`](web/people) | The landing film's pictures and the workers' bodies |
 | [`server.js`](server.js), [`api/`](api) | The server and API, with no packages |
 | [`bench/`](bench) | The accuracy test on real recordings, and the build script |
-| [`tests/`](tests) | 35 automated tests |
+| [`tests/`](tests) | 43 automated tests |
 
 ## 🙏 Credits
 
-three.js (MIT) · Barlow, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman bodies and clothes (CC0) · Poly Haven surfaces (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
+three.js (MIT) · QR Code Generator by Kazuhiko Arase (MIT) · Barlow, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman bodies and clothes (CC0) · Poly Haven surfaces (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
 
 <div align="center">
 

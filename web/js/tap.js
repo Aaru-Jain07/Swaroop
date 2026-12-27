@@ -1,0 +1,2 @@
+// Collects microphone samples off the page's own thread, so a busy page never drops any. A gap would sound like a knock.
+registerProcessor('tap', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(4096); this.n = 0; } process([[x]]) { if (x) { this.b.set(x, this.n); this.n += x.length; if (this.n >= 4096) { this.port.postMessage(this.b); this.b = new Float32Array(4096); this.n = 0; } } return true; } });

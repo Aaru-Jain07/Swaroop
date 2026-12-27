@@ -1,0 +1,1 @@
+registerProcessor("tap",class extends AudioWorkletProcessor{constructor(){super(),this.b=new Float32Array(4096),this.n=0}process([[s]]){return s&&(this.b.set(s,this.n),this.n+=s.length,this.n>=4096&&(this.port.postMessage(this.b),this.b=new Float32Array(4096),this.n=0)),!0}});

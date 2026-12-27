@@ -17,7 +17,8 @@ export function assistant(el, btn, A) {
   const paint = () => { const h = log.map(m => { const d = document.createElement('div'); if (m.me) d.className = 'me'; d.textContent = m.s; return d; }), L = el.querySelector('.log'); L.replaceChildren(...h); L.scrollTop = 1e6; };
   const add = (s, me) => { log.push({ s, me }); paint(); if (!me) say(s); };
   function answer(q) {
-    const s = A.cur(), k = intent(q), small = innerWidth < 900 ? () => setTimeout(() => close(), 900) : () => {};
+    const now = A.live?.(), s = A.cur(), k = intent(q), small = innerWidth < 900 ? () => setTimeout(() => close(), 900) : () => {};
+    if (now && ['what', 'why', 'days', 'sound'].includes(k)) return add(now + (k === 'days' ? ' ' + t('lv_nodays') : ''));
     if (k === 'what') return add(t({ ok: 't_ok', done: 't_done', early: 't_early' }[s.phase] || 't_' + s.cause) + '. ' + t({ ok: 'w_ok', done: 'w_done', early: 'w_early', fail: 'w_urgent' }[s.phase] || 'w_' + s.cause));
     if (k === 'why') { add(t('sw_why')); A.go('machine'); setTimeout(() => A.why(true), 80); return small(); }
     if (k === 'days') return add(s.plan ? t('sw_days', { a: Math.round(s.f.p10), b: Math.round(s.f.p90), c: Math.round(s.f.p50) }) : t('w_' + (s.phase === 'done' ? 'done' : s.phase === 'ok' ? 'ok' : 'early')));

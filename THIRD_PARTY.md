@@ -1,3 +1,5 @@
+- QR Code Generator 2.0.4, Kazuhiko Arase, MIT (web/vendor/qrcode.js)
+- ntfy.sh: free public message relay, used only when you connect a phone or send yourself a job note
 - three.js r188, MIT (web/vendor)
 - Barlow (Jeremy Tribby), IBM Plex Mono, Mukta: SIL Open Font License 1.1
 - web/data/real-*.wav: three 4-second excerpts, Case Western Reserve University Bearing Data Center (6205-2RS, 2 hp load, 0.007 inch faults, 12 kHz; healthy excerpt resampled). Credit CWRU. No explicit licence is stated on the mirror used, so check the terms before commercial use.

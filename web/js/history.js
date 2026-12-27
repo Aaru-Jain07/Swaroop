@@ -1,0 +1,19 @@
+// Machines this browser has listened to: what normal sounded like, and every saved reading. Kept on this device only.
+import { t, lang } from './i18n.js';
+const KEY = 'sw-machines', MAX = 600, esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const all = () => { try { const m = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(m) ? m : []; } catch { return []; } };
+const put = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch { return false; } };
+export const find = name => all().find(m => m.name === name);
+/** Adds a row, or the machine itself the first time. When a machine is full, every second old row goes, so the long view stays. */
+export function save(name, normal, row) { const L = all(); let m = L.find(q => q.name === name); if (!m) L.unshift(m = { name, normal, rows: [] }); if (normal) m.normal = normal; if (row) { m.rows.push(row); if (m.rows.length > MAX) m.rows = m.rows.filter((_, i) => i % 2 || i > MAX / 2); } return put(L.slice(0, 20)); }
+export const drop = name => put(all().filter(m => m.name !== name));
+export function rename(a, b) { const L = all(), m = L.find(q => q.name === a); if (!m || L.some(q => q.name === b)) return false; m.name = b; return put(L); }
+export const word = r => r.p === 'fault' ? t('d_' + r.c) : t('lv_s_' + r.p);
+export const csv = m => 'time,state,part,loudness_vs_normal_db,change_from_normal_db\n' + m.rows.map(r => [new Date(r.t).toISOString(), r.p, r.c || '', r.up, r.far].join(',')).join('\n');
+const COL = { normal: '#2c5b4c', changed: '#e08a1e', fault: '#d63c0f', stopped: '#8a9692' };
+export function strip(rows, wide = 4.5, W = 720, H = 120) { if (!rows.length) return ''; const top = Math.max(wide * 1.6, ...rows.map(r => r.far)), y = v => H - 4 - v / top * (H - 14), n = Math.max(rows.length, 24), w = W / n; return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${t('lv_chart')}">${rows.map((r, i) => `<rect x="${(i * w).toFixed(1)}" y="${Math.min(H - 6, y(r.far)).toFixed(1)}" width="${Math.max(1, w * .78).toFixed(1)}" height="${Math.max(2, H - y(r.far) - 4).toFixed(1)}" fill="${COL[r.p] || COL.normal}"/>`).join('')}<path d="M0 ${y(wide)}H${W}" stroke="#b8320a" stroke-width="1.5" stroke-dasharray="5 5"/></svg>`; }
+export function panel(el, live) {
+  const L = all(), when = x => new Date(x).toLocaleString(lang() === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  el.innerHTML = `<h2>${t('hs_title')}</h2>${L.length ? `<ul class="hs">${L.map((m, i) => { const z = m.rows.at(-1); return `<li><div class="hh"><strong>${esc(m.name)}</strong><span>${z ? word(z) + ', ' + when(z.t) : t('hs_none1')}</span></div>${strip(m.rows.slice(-120), m.normal?.wide)}<div class="acts"><button class="btn line" data-hl="${i}">${t('hs_again')}</button><button class="btn line" data-hc="${i}">${t('hs_csv')}</button><button class="btn line" data-hd="${i}">${t('hs_del')}</button></div></li>`; }).join('')}</ul><p class="quiet">${t('lv_bar')} ${t('hs_note')}</p>` : `<p>${t('hs_empty')}</p><div><button class="btn" id="hs-go">${t('lv_btn')}</button></div>`}`;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'hs-go') return live(); const { hl, hc, hd } = b.dataset, m = L[hl ?? hc ?? hd]; if (!m) return; if (hl) live(m.name); else if (hc) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv(m)], { type: 'text/csv' })); a.download = 'swaroop-' + (m.name.replace(/[^\p{L}\p{N}]+/gu, '-') || 'machine') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } else if (b.dataset.sure) { drop(m.name); panel(el, live); } else { b.dataset.sure = 1; b.textContent = t('hs_sure'); } };
+}
