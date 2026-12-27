@@ -30,3 +30,4 @@ section.s{padding:clamp(56px,7vw,100px) clamp(18px,4vw,56px)}.w{max-width:1240px
 
 @media(min-width:761px) and (max-width:1000px){.ch{width:min(420px,52vw)}.ch h1,.ch h2{font-size:32px}.dots{display:none}}
 .end .row{display:flex;flex-wrap:wrap;gap:10px}
+.ch .dev{font-size:15px;color:var(--soft)}
