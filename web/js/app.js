@@ -14,6 +14,7 @@ import { checkPage } from './check.js';
 import { assistant } from './assistant.js';
 import { live } from './live.js';
 import { tour } from './tour.js';
+import { drop } from './link.js';
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const store = { get: k => { try { return JSON.parse(localStorage.getItem('sw-' + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('sw-' + k, JSON.stringify(v)); } catch {} } };
@@ -145,7 +146,7 @@ function plan() {
 }
 function pushDlg(text) {
   const d = $('#dlg'); d.innerHTML = `<form class="in" method="dialog"><h2>${t('push')}</h2><p class="quiet">${t('push_h')}</p><div class="fld"><label for="topic">ntfy</label><input id="topic" type="text" autocomplete="off" pattern="[A-Za-z0-9_\\-]{6,64}" required value="${esc(store.get('topic') || '')}" placeholder="pump-alert-7391"></div><div class="acts"><button class="btn" id="sendp" type="submit">${t('sw_send')}</button><button class="btn line" type="button" id="cx">${t('close')}</button></div></form>`; d.showModal(); $('#cx').onclick = () => d.close();
-  d.querySelector('form').onsubmit = async e => { e.preventDefault(); const T = $('#topic').value.trim(); store.set('topic', T); try { const r = await fetch('https://ntfy.sh/' + encodeURIComponent(T), { method: 'POST', body: text, headers: { Priority: 'high', Tags: 'wrench' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw 0; toast(t('push_ok', { t: T })); d.close(); } catch { toast(t('push_no')); } };
+  d.querySelector('form').onsubmit = async e => { e.preventDefault(); const T = $('#topic').value.trim(); store.set('topic', T); try { await drop(T, text, { Priority: 'high', Tags: 'wrench' }); toast(t('push_ok', { t: T })); d.close(); } catch { toast(t('push_no')); } };
 }
 
 /* ---------- run cheaper ---------- */

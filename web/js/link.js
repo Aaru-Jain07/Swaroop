@@ -4,12 +4,18 @@ import { valid } from './engine/live.js';
 const RELAY = () => globalThis.SW_RELAY || 'https://ntfy.sh', C = globalThis.crypto, b64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 export const CODE = /^([A-Za-z0-9_-]{16})\.([A-Za-z0-9_-]{22})$/;
 export const newCode = () => b64(C.getRandomValues(new Uint8Array(12))) + '.' + b64(C.getRandomValues(new Uint8Array(16)));
+let around = false;
+/** Hands one message to the relay. Some networks refuse to post there directly, so our own server passes it on instead. */
+export async function drop(topic, body, headers = {}) {
+  if (!around) try { const r = await fetch(`${RELAY()}/${topic}`, { method: 'POST', body, headers, signal: AbortSignal.timeout(6000) }); if (r.ok) return; } catch {}
+  const r = await fetch('/api/relay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic, body }), signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('relay ' + r.status); around = true;
+}
 export async function pipe(code) {
   const m = CODE.exec(code); if (!m) throw new Error('bad code'); const key = await C.subtle.importKey('raw', un(m[2]), 'AES-GCM', false, ['encrypt', 'decrypt']), url = `${RELAY()}/swaroop-${m[1]}`;
   return { url,
     async seal(o) { const iv = C.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await C.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(o)))), a = new Uint8Array(12 + d.length); a.set(iv); a.set(d, 12); return b64(a); },
     async open(s) { try { const a = un(s); return JSON.parse(new TextDecoder().decode(await C.subtle.decrypt({ name: 'AES-GCM', iv: a.subarray(0, 12) }, key, a.subarray(12)))); } catch { return null; } },
-    async post(o) { const r = await fetch(url, { method: 'POST', body: await this.seal(o), headers: { Cache: 'no', Firebase: 'no' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('relay ' + r.status); } };
+    async post(o) { const s = await this.seal(o); if (globalThis.window) return drop('swaroop-' + m[1], s, { Cache: 'no', Firebase: 'no' }); const r = await fetch(url, { method: 'POST', body: s, headers: { Cache: 'no', Firebase: 'no' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('relay ' + r.status); } };
 }
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 const gathered = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 1800); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });

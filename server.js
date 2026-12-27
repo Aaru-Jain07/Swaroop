@@ -13,6 +13,9 @@ const slim = d => ({ cause: d.sure ? d.cause : 'unclear', closest: d.cause, sure
 export async function api(url, req) {
   const q = url.searchParams, p = url.pathname.replace(/\/$/, '');
   if (p === '/api/health') return { ok: true, engine: 'physics', time: new Date().toISOString() };
+  if (p === '/api/relay') { // for networks that refuse a direct post to the relay: passes on one short message and keeps nothing
+    if (req.method !== 'POST') throw bad('Use POST.', 405); const b = await body(req, 8000); if (!/^[A-Za-z0-9_-]{6,64}$/.test(b.topic ?? '')) throw bad('Bad topic.'); if (typeof b.body !== 'string' || !b.body || b.body.length > 3800) throw bad('The message must be 1 to 3,800 characters.');
+    let r; try { r = await fetch('https://ntfy.sh/' + b.topic, { method: 'POST', body: b.body, headers: b.topic.startsWith('swaroop-') ? { Cache: 'no', Firebase: 'no' } : { Priority: 'high', Tags: 'wrench' }, signal: AbortSignal.timeout(8000) }); } catch {} if (!r?.ok) throw bad('The relay did not answer. Try again in a minute.', 502); return { sent: true }; }
   if (p === '/api/live') { // a sensor posts here with the link from the "Connect a real machine" window; the twin on that screen moves
     if (req.method !== 'POST') throw bad('Use POST.', 405); const b = await body(req); if (!CODE.test(b.link ?? '')) throw bad('link must be the code shown on the screen.'); readings(b); const m = brief(Float32Array.from(b.samples), num(b.fs, 12000, 2000, 100000), { kind: 'accel', bearing: b.bearing ?? '6205', rpm: num(b.rpm, 1440, 100, 10000) });
     try { await (await pipe(b.link)).post({ r: m }); } catch { throw bad('The screen could not be reached. Try again in a minute.', 502); } return { sent: true, part: m.c, level_db: m.db }; }

@@ -7,7 +7,7 @@
 ### A pump bearing starts to chip. Nobody can see it or feel it. Swaroop hears it, shows it inside the machine, and says: repair on Sunday, ₹2,700. Wait until it breaks, ₹60,800.
 
 ![Dependencies](https://img.shields.io/badge/server%20packages-0-1f4a35?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-43%20passing-2f7d55?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-44%20passing-2f7d55?style=for-the-badge)
 ![Recorded faults caught](https://img.shields.io/badge/recorded%20faults%20caught-60%20of%2060-c63a0c?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिंदी-e0a11b?style=for-the-badge)
 ![XR](https://img.shields.io/badge/WebXR-AR%20·%20VR-1f4a35?style=for-the-badge)
@@ -148,7 +148,7 @@ sequenceDiagram
 
 - The laptop makes a random code and shows it as a QR code. The phone opens a small page, listens for four seconds at a time and runs the engine **on the phone**.
 - Only a summary leaves it, under 1 KB: loudness, eight frequency bands, the three bearing scores and a small spectrum. The sound itself is never sent.
-- The two devices find each other through [ntfy.sh](https://ntfy.sh), a free public relay, then connect directly (WebRTC). If a network blocks that, readings go through the relay, about one every 20 seconds.
+- The two devices find each other through [ntfy.sh](https://ntfy.sh), a free public relay, then connect directly (WebRTC). If a network blocks that, readings go through the relay, about one every 20 seconds. If it also refuses posts to the relay, our server passes the sealed message on (`/api/relay`) and keeps nothing.
 - Every relay message is encrypted (AES-GCM). The key is in the QR code only, so the relay cannot read it.
 - Normal is the middle of the first four steady readings. A change needs three of the last five readings, so one slammed door does nothing.
 - From a microphone, only the three bearing patterns may name a part. A vibration sensor may name all six faults.
@@ -171,7 +171,7 @@ Everything runs in the browser with three.js. The machine, hall, casting line, v
 git clone https://github.com/Aaru-Jain07/Swaroop.git
 cd Swaroop
 python dev_server.py      # http://localhost:8000  (or: npm start)
-npm test                  # 43 checks
+npm test                  # 44 checks
 ```
 
 Needs Node 18 or newer and nothing else. Without Node the site still opens, but the `/api` addresses do not work. After editing `web/js`, run `npm i && npm run build` to repack the scripts.
@@ -228,7 +228,7 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | [`web/film/`](web/film), [`web/people/`](web/people) | The landing film's pictures and the workers' bodies |
 | [`server.js`](server.js), [`api/`](api) | The server and API, with no packages |
 | [`bench/`](bench) | The accuracy test on real recordings, and the build script |
-| [`tests/`](tests) | 43 automated tests |
+| [`tests/`](tests) | 44 automated tests |
 
 ## 🙏 Credits
 
