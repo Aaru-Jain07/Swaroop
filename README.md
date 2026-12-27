@@ -34,7 +34,7 @@
 | **Why it matters** | One worn pump can stop a whole casting line. In the sample factory the same bearing costs **₹2,700** if it is changed on Sunday and **₹60,800** if it breaks on a working day. |
 | **What is new** | **The prediction changes the plan:** the worn pump gets less work until its repair day · it shows its evidence and why six other causes lost · it says "unclear" when the pattern is unclear · every repair day has a price · the repair is done with your own hands, on screen or in a headset |
 | **How it knows** | Bearing geometry and signal maths. There is no trained model and no language model, so nothing can invent a number. |
-| **Runs on** | Laptop and phone browsers. AR on an AR-capable Android phone (Chrome), VR on a Quest headset. |
+| **Runs on** | Laptop and phone browsers. AR on an AR-capable Android phone (Chrome) with the hands-on repair, AR on an iPhone (Safari) with the pump opening up at full size, VR on a Quest headset with your own hands. |
 | **Honest limits** | The demo machine's 30 days of wear are simulated. The live phone link has been tested between two browsers with a motor sound, not yet with a real phone beside a real machine. [Full list ↓](#-what-is-proven-and-what-is-not) |
 
 ### How it answers the problem statement
@@ -66,6 +66,7 @@
 | <img src="docs/real.jpg" alt="The machine page: a mechanic listens to the pump, with days left and repair prices beside it"> **Machine.** The answer, the days left and three prices | <img src="docs/xray.jpg" alt="X-ray view: a glass casing with the worn front bearing marked"> **X-ray.** The worn part, inside a glass casing |
 | <img src="docs/shake.jpg" alt="Vibration view: today's machine in front of the healthy one from day 0"> **Vibration.** Today beside day 0, movement enlarged | <img src="docs/why.jpg" alt="Evidence: knock rates on the outer ring's marks, and a score for each cause"> **Why it thinks so.** The evidence, and why the others lost |
 | <img src="docs/repair.jpg" alt="Guided repair: an unsafe touch is stopped until the power is locked off"> **Guided repair.** An unsafe touch is stopped | <img src="docs/plant.jpg" alt="The pump room at 14:00: speeds, tank level and moving water for the best plan"> **Optimize.** The pump room, hour by hour |
+| <img src="docs/vr.jpg" alt="In VR: gloved hands over the pump, with the repair card for step 5 of 9"> **Repair in VR.** Your own hands, the real sequence. Controllers buzz for a right move and warn for an unsafe one (headset emulator) | <img src="web/ar/pump-xray.webp" alt="The x-ray pump an iPhone places on the floor at full size"> **AR on iPhone.** The pump on your floor at full size, opening up to show the worn bearing |
 | <img src="docs/live.jpg" alt="Live: the twin follows a running machine through a phone, with its change from normal"> **Live.** The twin follows a machine a phone is listening to | <img src="docs/tour.jpg" alt="Guided tour, step 4: the answer panel is lit and explained"> **Guided tour.** Eight steps over the real controls |
 
 <details><summary><b>More pictures: pulled apart, the full pump plan, repair plan, the bearing change, a real recording, what one bearing costs</b></summary>
@@ -208,7 +209,8 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | Demo machine and factory | 🔵 Simulated wear, read by the real engine. The hall and casting line are an illustration |
 | Pump room plan | 🔵 Calculated from textbook pump laws and sample prices. The longer life for a rested pump is a theory estimate, capped at 2.5 times |
 | Costs and power prices | 🔵 Samples. Replace them with your own |
-| AR and VR | ⚪ Tested in an emulated Quest 3 only. **Not yet tried on a real phone or headset** |
+| AR and VR on Android and Quest | ⚪ Tested in an emulated Quest 3 only: all nine repair steps, hand tracking and AR placement. **Not yet tried on a real phone or headset** |
+| AR on iPhone | ⚪ The two USDZ files pass all 30 of OpenUSD's own validation rules. **Not yet opened on a real iPhone** |
 | Live link: phone or microphone to twin | 🟡 Built. Tested between two browsers with a motor sound: it learned normal, connected directly, and stopped the twin when the sound stopped. **Not yet tried with a real phone beside a real machine** |
 | Live vibration sensor | ⚪ The address for it is built and tested with simulated readings. No sensor has been wired up yet |
 | Naming a part through a phone microphone | ⚪ Not proven. Needs a field trial |

@@ -56,3 +56,4 @@ dialog:has(.lvd){width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32
 .tour .tc:focus{outline:none}
 @media(min-width:901px) and (max-width:1560px){#liveb .l{display:none}#liveb .s{display:inline}}
 @media(min-width:901px) and (max-width:1240px){.scene .tr{top:84px}}
+.ql{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ql>div{display:grid;gap:6px;text-align:center;font-weight:600}.ql a{display:block;border:1px solid var(--line);border-radius:5px;overflow:hidden}.ql img{display:block;width:100%;height:auto}
