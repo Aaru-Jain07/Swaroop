@@ -54,3 +54,5 @@ dialog:has(.lvd){width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32
 @media(max-width:1360px){#tourb .l{display:none}#tourb .s{display:inline;font-size:20px}.bar{gap:20px}.bar nav{gap:19px}}
 @media(max-width:900px){nav .l,#liveb .l{display:none}nav .s,#liveb .s{display:inline}.right{gap:6px}.bar{padding:0 12px;gap:8px}.lang{padding:0 5px}#tourb,#askb{min-width:44px;padding:0 10px}.scene .tr .btn,#listen{padding:0 14px}.lvq{grid-template-columns:1fr}.lvq>a{width:190px}.toast{bottom:80px}[data-live] .scene{height:46svh}.tour .tc{padding:16px 18px}}
 .tour .tc:focus{outline:none}
+@media(min-width:901px) and (max-width:1560px){#liveb .l{display:none}#liveb .s{display:inline}}
+@media(min-width:901px) and (max-width:1240px){.scene .tr{top:84px}}
