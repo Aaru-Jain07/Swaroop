@@ -58,3 +58,4 @@ dialog:has(.lvd){width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32
 @media(min-width:901px) and (max-width:1340px){.scene .tr{top:84px}}
 .ql{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ql>div{display:grid;gap:6px;text-align:center;font-weight:600}.ql a{display:block;border:1px solid var(--line);border-radius:5px;overflow:hidden}.ql img{display:block;width:100%;height:auto}
 #arb{display:grid;align-content:center;justify-items:center;gap:1px;line-height:1.15;padding-top:4px;padding-bottom:4px}#arb small{font-size:12.5px;font-weight:500;color:var(--soft);white-space:nowrap}@media(max-width:900px){#arb small{display:none}}
+.bk{margin-right:-12px}@media(max-width:900px){.bk{width:40px;margin-right:0}}@media(max-width:420px){#demob svg{display:none}#demob{padding:0 12px}.bar .logo{font-size:19px}.bar .right{gap:5px}}

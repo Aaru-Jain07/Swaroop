@@ -30,6 +30,7 @@ function months() {
   $('#months').innerHTML = row(t('m_a'), st.plan.broken, 'bad', seg(0, wear, 'run', t('m_run')) + seg(wear, FAIL, 'wear', t('m_wear')) + seg(FAIL, W + 2, 'stop', t('m_stop'))) + row(t('m_b'), b.expected, 'good', seg(0, wear, 'run', t('m_run')) + seg(wear, fix, 'known', t('m_known')) + seg(fix, fix + .8, 'fix', '') + seg(fix + .8, W + 2, 'run after', t('m_fix', { d: dow(b.dow) }))) + `<p class="ms">${t('m_save', { a: inr(st.plan.broken - b.expected) })}</p>`;
 }
 addEventListener('lang', words); $('#lang').onclick = toggle; words();
+const menu = $('#menu'); addEventListener('click', e => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false; }); addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 Promise.all([fetch('data/cwru-result.json').then(r => r.json()), load()]).then(([b]) => { bench = b; st = state('bearing', 20); if (st.f.onset) ONSET = Math.round(st.f.onset); words(); });
 let S0 = 0, SH = 1, solid = false; const measure = () => { const s = $('#home'); S0 = s.offsetTop; SH = s.offsetHeight; }; measure(); addEventListener('resize', measure); addEventListener('scroll', () => { const on = scrollY > SH - 80; if (on !== solid) $('#top').classList.toggle('solid', solid = on); }, { passive: true });
 

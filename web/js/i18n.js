@@ -1,5 +1,6 @@
 // Every word on screen, English and Hindi. t('key', {n: 3}) fills {n}.
 const D = {
+  bk_home: ['Back to home page', 'होम पेज पर वापस'], bk_twin: ['Back to the digital twin', 'डिजिटल ट्विन पर वापस'], bk_app: ['Back to the live machine', 'चलती मशीन पर वापस'], menu: ['Menu', 'मेन्यू'], top: ['Back to top', 'ऊपर जाएँ'],
   nav_home: ['Home', 'होम'], nav_feat: ['Features', 'खूबियाँ'], nav_how: ['How it works', 'कैसे काम करता है'], nav_faq: ['FAQ', 'सवाल-जवाब'], open: ['Open the live machine', 'चलती मशीन देखें'], room: ['Place it in your room', 'अपने कमरे में रखकर देखें'],
   h0: ['Know which pump will fail, and when.', 'कौन-सा पंप कब खराब होगा, पहले जानिए।'], p0: ['Swaroop is a living copy of your pump room. It predicts which pump will fail, picks the cheapest day to fix it, and plans how to run all three for less.', 'स्वरूप आपके पंप रूम की जीती-जागती नकल है। यह बताता है कि कौन सा पंप खराब होगा, ठीक करने का सबसे सस्ता दिन चुनता है, और तीनों पंप कम खर्च में चलाने की योजना बनाता है।'],
   h1: ['See the worn part inside.', 'अंदर का घिसा पुर्ज़ा देखिए।'], p1: ['Day {d}. One small sensor hears a knock 86 times a second. That matches a chip on the outer ring of the front bearing, so that is the part that lights up.', 'दिन {d}। एक छोटा सेंसर हर सेकंड 86 बार खट-खट सुनता है। यह आगे वाली बेयरिंग की बाहरी रिंग में लगी चोट से मिलता है, इसलिए वही पुर्ज़ा जल उठता है।'],
