@@ -1,11 +1,14 @@
 // Plays the vibration signal itself. In the 3D view it comes from the part, so it gets louder as you lean in.
 let ac, src, gain, pan; export let playing = false;
-const ctx = async () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); return ac; };
+/** iPhones mute web audio when the silent switch is on, unless the page says it is playing media. Recording needs its own mode. */
+export const session = m => { try { if (navigator.audioSession) navigator.audioSession.type = m; } catch {} };
+const small = () => matchMedia('(pointer: coarse)').matches;
+const ctx = async () => { if (navigator.audioSession?.type !== 'play-and-record') session('playback'); ac ??= new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); return ac; };
 export async function hear(x, fs, { loud = 1, at = null } = {}) {
   await ctx(); const b = ac.createBuffer(1, x.length, fs), d = b.getChannelData(0); let m = .16; for (const v of x) m = Math.max(m, Math.abs(v) * .7);
   const F = Math.min(600, x.length >> 3); for (let i = 0; i < x.length; i++) d[i] = Math.tanh(x[i] / m * 1.1) * .8 * Math.min(1, i / F, (x.length - i) / F);
-  hush(); const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime((at ? .95 : .55) * loud, ac.currentTime + .12); let out = s.connect(g);
-  if (at) { pan = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: .75, rolloffFactor: 1.5, positionX: at.x, positionY: at.y, positionZ: at.z }); out = out.connect(pan); } else pan = null;
+  hush(); const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime((at || small() ? .95 : .55) * loud, ac.currentTime + .12); let out = s.connect(g);
+  if (at) { pan = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: small() ? 4 : .75, rolloffFactor: 1.5, positionX: at.x, positionY: at.y, positionZ: at.z }); out = out.connect(pan); } else pan = null;
   out.connect(ac.destination); s.start(); src = s; gain = g; playing = true;
 }
 /** Where the listener's head is: call every frame with camera position, forward and up. */

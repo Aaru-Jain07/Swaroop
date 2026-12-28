@@ -1,4 +1,5 @@
 // "Check a real machine": microphone, WAV or CSV in, the same engine out. Nothing leaves the device.
+import { session } from './sound.js';
 import { t } from './i18n.js';
 import { diagnose } from './engine/diagnose.js';
 import { BEARINGS } from './engine/bearing.js';
@@ -19,9 +20,9 @@ export function checkPage(v, toast, live) {
   v.querySelectorAll('[data-r]').forEach(b => b.onclick = () => real(b.dataset.r));
   const decode = async buf => { const ac = new (window.AudioContext || window.webkitAudioContext)(); try { const a = await ac.decodeAudioData(buf); return [a.getChannelData(0), a.sampleRate]; } finally { ac.close(); } };
   q('#k-f').onclick = () => q('#k-file').click(); q('#k-file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (/\.(csv|txt)$/i.test(f.name)) { const x = parseCsv(await f.text()); if (!x.length) throw 0; src = [x, o.rate, 'accel']; } else src = [...await decode(await f.arrayBuffer()), 'sound']; show(read(...src)); } catch { show({ err: 'bad_file' }); } e.target.value = ''; };
-  q('#k-rec').onclick = async () => { let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { return toast(t('mic_no')); }
+  q('#k-rec').onclick = async () => { let st; session('play-and-record'); try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { session('auto'); return toast(t('mic_no')); }
     const ac = new AudioContext(), n = ac.createMediaStreamSource(st), p = ac.createScriptProcessor(4096, 1, 1), buf = [], b = q('#k-rec'); let left = 5; b.disabled = true; b.textContent = t('recing', { n: left }); p.onaudioprocess = e => buf.push(new Float32Array(e.inputBuffer.getChannelData(0))); n.connect(p); p.connect(ac.destination);
-    const iv = setInterval(() => { if (--left > 0) { b.textContent = t('recing', { n: left }); return; } clearInterval(iv); st.getTracks().forEach(z => z.stop()); const x = new Float32Array(buf.length * 4096); buf.forEach((c, i) => x.set(c, i * 4096)); const fs = ac.sampleRate; ac.close(); b.disabled = false; b.textContent = t('rec'); src = [x, fs, 'sound']; show(read(...src)); }, 1000); };
+    const iv = setInterval(() => { if (--left > 0) { b.textContent = t('recing', { n: left }); return; } clearInterval(iv); st.getTracks().forEach(z => z.stop()); const x = new Float32Array(buf.length * 4096); buf.forEach((c, i) => x.set(c, i * 4096)); const fs = ac.sampleRate; ac.close(); session('auto'); b.disabled = false; b.textContent = t('rec'); src = [x, fs, 'sound']; show(read(...src)); }, 1000); };
   if (last) show(last); else real('real-outer');
 }
 function result({ d, kind }) {

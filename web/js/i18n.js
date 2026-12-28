@@ -164,7 +164,7 @@ const D = {
   ph_go: ['Start listening', 'सुनना शुरू करें'],
   ph_stop: ['Stop', 'रोकें'],
   ph_on: ['Listening', 'सुन रहा है'],
-  ph_on_p: ['Now watch the big screen. Switch the machine off and the twin stops too.', 'अब बड़ी स्क्रीन देखें। मशीन बंद करें, तो ट्विन भी रुक जाएगा।'],
+  ph_on_p: ['This phone only listens, so it stays silent. Watch the big screen: switch the machine off and the twin stops too.', 'यह फ़ोन सिर्फ़ सुनता है, इससे आवाज़ नहीं आएगी। बड़ी स्क्रीन देखें: मशीन बंद करें, तो ट्विन भी रुक जाएगा।'],
   ph_priv: ['The sound stays on this phone. Only the results are sent, locked so that only your screen can read them.', 'आवाज़ इसी फ़ोन में रहती है। सिर्फ़ नतीजे भेजे जाते हैं, जिन्हें केवल आपकी स्क्रीन पढ़ सकती है।'],
   ph_s_wait: ['Finding your screen', 'आपकी स्क्रीन ढूँढ रहा है'],
   ph_s_direct: ['Connected. {n} readings sent', 'जुड़ गया। {n} रीडिंग भेजीं'],
