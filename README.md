@@ -232,6 +232,10 @@ curl -X POST localhost:8000/api/diagnose -H 'content-type: application/json' \
 | [`bench/`](bench) | The accuracy test on real recordings, and the build script |
 | [`tests/`](tests) | 44 automated tests |
 
+## 🤝 How AI was used
+
+We used Claude (Anthropic) to write much of the code and help with documents. Our team chose the problem, directed the features and tested the result. 3D models, recordings and libraries are credited below.
+
 ## 🙏 Credits
 
 three.js (MIT) · QR Code Generator by Kazuhiko Arase (MIT) · Barlow, IBM Plex Mono and Mukta (SIL Open Font License) · MakeHuman bodies and clothes (CC0) · Poly Haven surfaces (CC0) · bearing recordings from the Case Western Reserve University Bearing Data Center. Full list in [THIRD_PARTY.md](THIRD_PARTY.md). Built with help from AI tools (Claude).
