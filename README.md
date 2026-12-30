@@ -48,6 +48,8 @@
 
 ## ▶ Judge's 5-minute tour
 
+**Short on time?** Press **Open the live machine** on the first screen. The large pictures of the opening film load only when you scroll, so the first screen needs about 5 MB on a phone.
+
 1. **The hall.** Scroll the [landing page](https://swaroop-nine.vercel.app). Seven people are at work. Stop at the mechanic and tap a part to hear it.
 2. **The machine.** [Open it](https://swaroop-nine.vercel.app/app/index.html) and drag the day slider. The bearing wears out, fails and gets repaired.
 3. **Look inside.** Try **X-ray**, **Pull apart** and **Heat**.

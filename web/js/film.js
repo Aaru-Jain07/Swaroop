@@ -23,7 +23,9 @@ export class Film {
     // the small file is ordered every 16th picture first, then every 8th, and so on: the whole scroll works after the first half megabyte
     const order = []; for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < this.count; i += s) if (s === 16 || i % (2 * s)) order.push(i);
     const small = retry('lo', this.lo, order).then(() => { this.fed = true; this.life(); }); await Promise.race([small, new Promise(r => setTimeout(r, 9000))]); if (navigator.connection?.saveData) return;
-    const left = [0, 1, 2, 3, 4], next = async () => { while (left.length) { const c = this.x; left.sort((a, b) => Math.abs(a + .5 - c) - Math.abs(b + .5 - c)); const s = left.shift(); await retry('s' + s, this.hi, Array.from({ length: this.at[s + 1] - this.at[s] + 1 }, (_, i) => this.at[s] + i)); } }; await Promise.all([next(), next()]); }
+    // the large pictures wait for the first scroll, and then only the scene in view and the next one load. A visitor who goes straight to the machine never pays for them
+    const until = f => new Promise(ok => { const id = setInterval(() => { if (f()) { clearInterval(id); ok(); } }, 200); }); await until(() => this.x > .03);
+    const left = [0, 1, 2, 3, 4], next = async () => { while (left.length) { const c = this.x; left.sort((a, b) => Math.abs(a + .5 - c) - Math.abs(b + .5 - c)); const s = left[0]; if (Math.abs(s + .5 - this.x) > 1.6) { await until(() => left.some(q => Math.abs(q + .5 - this.x) <= 1.6) || !left.length); continue; } left.shift(); await retry('s' + s, this.hi, Array.from({ length: this.at[s + 1] - this.at[s] + 1 }, (_, i) => this.at[s] + i)); } }; await Promise.all([next(), next()]); }
   /** Each scene also has one full-HD picture for when the scroll rests on it. */
   sharp(i) { if (this.rest[i] !== undefined) return; this.rest[i] = null; fetch(`${this.dir}r${i}.webp${VER}`).then(r => r.ok ? r.blob() : Promise.reject()).then(createImageBitmap).then(b => { this.rest[i] = b; this.draw(); }).catch(() => {}); }
   /** Unpack the pictures the scroll is about to need, further ahead when it moves fast. */
